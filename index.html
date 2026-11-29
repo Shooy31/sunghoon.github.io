@@ -10,6 +10,7 @@
       --surface: #ffffff;
       --text: #272727;
       --muted: #6e6e6e;
+      --light-muted: #9a9a9a;
       --line: #e5e1d8;
       --accent: #111111;
       --accent-soft: #eef1f4;
@@ -60,7 +61,6 @@
       gap: 10px;
     }
 
-    /* 검은 동그라미 중앙 정렬 + 버튼 (살짝 확대: 48px) */
     .btn-circle-plus {
       width: 48px;
       height: 48px;
@@ -162,7 +162,6 @@
       border-color: #fda29b;
     }
 
-    /* 상태 메시지 및 GitHub 토큰 패널 */
     .status-bar {
       display: none;
       margin-bottom: 16px;
@@ -239,7 +238,7 @@
       font-weight: 600;
     }
 
-    /* 방명록 작성 박스 (방명록 탭 선택 시 표시) */
+    /* 방명록 작성 박스 */
     .guestbook-box {
       display: none;
       background: var(--surface);
@@ -258,10 +257,7 @@
       font-size: 1.05rem;
     }
 
-    .guestbook-grid {
-      display: grid;
-      grid-template-columns: 1fr 2fr;
-      gap: 10px;
+    .guestbook-name-row {
       margin-bottom: 10px;
     }
 
@@ -285,19 +281,11 @@
 
     .guestbook-footer {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      justify-content: flex-end;
       margin-top: 10px;
-      flex-wrap: wrap;
     }
 
-    .guestbook-hint {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    /* 글 작성/수정 폼 (본인 모드) */
+    /* 본인 모드 글 작성/수정 폼 */
     .editor-panel {
       display: none;
       background: var(--surface);
@@ -357,7 +345,7 @@
       margin-top: 12px;
     }
 
-    /* 글 목록 */
+    /* 일반 글 목록 */
     .diary-list {
       display: flex;
       flex-direction: column;
@@ -404,11 +392,6 @@
       font-size: 0.78rem;
     }
 
-    .author-badge {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
     .diary-title {
       margin: 0 0 8px;
       font-size: 1.15rem;
@@ -448,6 +431,45 @@
       color: var(--accent);
     }
 
+    /* 방명록 전용 카드 스타일 */
+    .guestbook-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px 20px;
+      cursor: default;
+    }
+
+    .guestbook-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .guestbook-author {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .guestbook-body {
+      margin: 0;
+      color: #2f2f2f;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      white-space: pre-line;
+      word-break: keep-all;
+    }
+
+    .guestbook-date {
+      margin-top: 10px;
+      text-align: right;
+      font-size: 0.75rem;
+      color: var(--light-muted);
+    }
+
     .empty-msg {
       text-align: center;
       color: var(--muted);
@@ -457,8 +479,7 @@
     }
 
     @media (max-width: 560px) {
-      .editor-grid,
-      .guestbook-grid {
+      .editor-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -522,20 +543,18 @@
       </div>
     </section>
 
-    <!-- 분류 버튼 (전체 / 일상 / 메모 / 방명록 / 기타) -->
+    <!-- 분류 버튼 (전체 / 일상 / 메모 / 기타 / 방명록) -->
     <div id="filterBar" class="toolbar" role="group" aria-label="글 분류 필터"></div>
 
-    <!-- 방명록 탭 선택 시 누구나 작성할 수 있는 입력 폼 -->
+    <!-- 방명록 탭 선택 시 입력 폼 -->
     <section id="guestbookBox" class="guestbook-box" aria-label="방명록 남기기">
       <h2>방명록 남기기</h2>
-      <div class="guestbook-grid">
-        <input id="guestNameInput" type="text" placeholder="이름 (미입력 시 방문자)">
-        <input id="guestTitleInput" type="text" placeholder="한줄 제목 (미입력 시 방명록)">
+      <div class="guestbook-name-row">
+        <input id="guestNameInput" type="text" placeholder="이름">
       </div>
       <textarea id="guestBodyInput" placeholder="방문 소감이나 인사를 자유롭게 남겨주세요."></textarea>
       <div class="guestbook-footer">
-        <span class="guestbook-hint">남겨주신 방명록은 이 페이지의 방명록 목록에 표시됩니다.</span>
-        <button id="submitGuestBtn" class="btn-primary" type="button">방명록 등록</button>
+        <button id="submitGuestBtn" class="btn-primary" type="button">등록</button>
       </div>
     </section>
 
@@ -547,7 +566,7 @@
     const GITHUB_REPO = 'sunghoon.github.io';
     const DIARY_FILE_PATH = 'diary.json';
 
-    const CATEGORIES = ['일상', '메모', '방명록', '기타'];
+    const CATEGORIES = ['일상', '메모', '기타', '방명록'];
     const STORAGE_KEY = 'sunghoon_homepage_diary_v1';
     const OWNER_STORAGE_KEY = 'sunghoon_homepage_owner_mode';
     const TOKEN_STORAGE_KEY = 'sunghoon_homepage_gh_token';
@@ -580,18 +599,12 @@
 
     const guestbookBoxEl = document.getElementById('guestbookBox');
     const guestNameInput = document.getElementById('guestNameInput');
-    const guestTitleInput = document.getElementById('guestTitleInput');
     const guestBodyInput = document.getElementById('guestBodyInput');
     const submitGuestBtn = document.getElementById('submitGuestBtn');
 
     function showStatus(message, type = '') {
       statusBarEl.textContent = message;
       statusBarEl.className = `status-bar show ${type}`.trim();
-    }
-
-    function clearStatus() {
-      statusBarEl.textContent = '';
-      statusBarEl.className = 'status-bar';
     }
 
     function checkOwnerMode() {
@@ -678,8 +691,8 @@
       savePostBtn.textContent = '수정 내용 GitHub에 저장';
       dateInput.value = post.date && /^\d{4}-\d{2}-\d{2}$/.test(post.date) ? post.date : getTodayString();
       categoryInput.value = CATEGORIES.includes(post.category) ? post.category : CATEGORIES[0];
-      titleInput.value = post.title;
-      bodyInput.value = post.body;
+      titleInput.value = post.title || '';
+      bodyInput.value = post.body || '';
       editorPanelEl.classList.add('open');
       titleInput.focus();
       editorPanelEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -742,7 +755,6 @@
       return btoa(binary);
     }
 
-    // GitHub Contents API를 통해 diary.json 자동 업데이트
     async function syncDiaryJsonToGitHub(postsData, token, commitMessage) {
       const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${DIARY_FILE_PATH}`;
       const headers = {
@@ -841,10 +853,6 @@
       }
 
       diaryListEl.innerHTML = filtered.map((post) => {
-        const isExpanded = expandedIds.has(post.id);
-        const authorHtml = post.author
-          ? `<span class="author-badge">작성자: ${escapeHtml(post.author)}</span>`
-          : '';
         const actionsHtml = isOwner
           ? `
             <div class="card-actions">
@@ -853,13 +861,30 @@
             </div>
           `
           : '';
+
+        // 방명록 카드: 이름만 작게, 전체 내용 표시, 우측 하단에 날짜 작고 옅은 회색으로 표시
+        if (post.category === '방명록') {
+          const displayName = (post.author || post.title || '방문자').trim();
+          return `
+            <article class="guestbook-card" data-id="${post.id}">
+              <div class="guestbook-card-top">
+                <span class="guestbook-author">${escapeHtml(displayName)}</span>
+                ${actionsHtml}
+              </div>
+              <p class="guestbook-body">${escapeHtml(post.body)}</p>
+              <div class="guestbook-date">${escapeHtml(post.date)}</div>
+            </article>
+          `;
+        }
+
+        // 일반 일기/메모/기타 카드: 제목 + 2줄 미리보기 + 클릭 시 전체 펼치기
+        const isExpanded = expandedIds.has(post.id);
         return `
           <article class="diary-card ${isExpanded ? 'expanded' : ''}" data-id="${post.id}">
             <div class="diary-meta">
               <div class="meta-left">
                 <span class="tag">${escapeHtml(post.category)}</span>
                 <span>${escapeHtml(post.date)}</span>
-                ${authorHtml}
               </div>
               ${actionsHtml}
             </div>
@@ -998,7 +1023,7 @@
       const date = dateInput.value || getTodayString();
       const category = categoryInput.value;
 
-      if (!title || !body) {
+      if (!body || (category !== '방명록' && !title)) {
         alert('제목과 내용을 모두 입력해 주세요.');
         return;
       }
@@ -1017,7 +1042,14 @@
       if (isEditing) {
         posts = posts.map((item) => (
           item.id === editingPostId
-            ? { ...item, date, category, title, body }
+            ? {
+                ...item,
+                date,
+                category,
+                title,
+                author: category === '방명록' ? (title || item.author || '방문자') : item.author,
+                body
+              }
             : item
         ));
       } else {
@@ -1025,6 +1057,7 @@
           id: Date.now(),
           date,
           category,
+          author: category === '방명록' ? (title || '방문자') : undefined,
           title,
           body
         };
@@ -1046,7 +1079,7 @@
         await syncDiaryJsonToGitHub(
           posts,
           token,
-          isEditing ? `Update diary post: ${title}` : `Add diary post: ${title}`
+          isEditing ? `Update post: ${title}` : `Add post: ${title}`
         );
         showStatus('GitHub 저장소에 바로 저장되었습니다. (1~2분 뒤 반영)', 'ok');
       } catch (err) {
@@ -1059,14 +1092,13 @@
       }
     });
 
-    // 누구나 방명록에 글을 남길 수 있는 기능
+    // 방명록 등록
     submitGuestBtn.addEventListener('click', async () => {
       const author = (guestNameInput.value || '').trim() || '방문자';
-      const title = (guestTitleInput.value || '').trim() || `${author}님의 방명록`;
       const body = (guestBodyInput.value || '').trim();
 
       if (!body) {
-        alert('방명록 내용을 입력해 주세요.');
+        alert('내용을 입력해 주세요.');
         guestBodyInput.focus();
         return;
       }
@@ -1077,20 +1109,19 @@
         date: getTodayString(),
         category: '방명록',
         author,
-        title,
+        title: author,
         body
       };
 
       posts = [newGuestPost, ...posts];
       savePostsToStorage();
       guestNameInput.value = '';
-      guestTitleInput.value = '';
       guestBodyInput.value = '';
       render();
 
       const token = getSavedToken();
       if (!token) {
-        showStatus('방명록이 이 브라우저에 등록되었습니다.', 'ok');
+        showStatus('방명록이 등록되었습니다.', 'ok');
         return;
       }
 
