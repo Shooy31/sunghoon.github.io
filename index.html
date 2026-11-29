@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>나의 기록장</title>
+  <style>
+    /* 전체 배경 및 글씨체 설정 */
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background-color: #faf9f6; /* 눈이 편안한 미색 배경 */
+      color: #2c2c2c;
+      line-height: 1.8;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* 콘텐츠 영역 가운데 정렬 및 최대 너비 제한 */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 60px 24px;
+    }
+
+    /* 상단 헤더 (제목 및 한 줄 소개) */
+    header {
+      margin-bottom: 56px;
+      border-bottom: 1px solid #e5e2dc;
+      padding-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: #666;
+      font-size: 0.95rem;
+      margin: 0;
+    }
+
+    /* 내비게이션 메뉴 */
+    nav {
+      margin-top: 16px;
+      display: flex;
+      gap: 20px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #444;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    nav a:hover {
+      color: #000;
+      text-decoration: underline;
+    }
+
+    /* 개별 글(기록) 스타일 */
+    article {
+      margin-bottom: 64px;
+    }
+
+    .post-meta {
+      font-size: 0.85rem;
+      color: #888;
+      margin-bottom: 6px;
+    }
+
+    article h2 {
+      font-size: 1.35rem;
+      margin: 0 0 16px 0;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    article p {
+      margin: 0 0 16px 0;
+      word-break: keep-all; /* 한글 단어 단위 줄바꿈 */
+    }
+
+    /* 하단 푸터 */
+    footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid #e5e2dc;
+      font-size: 0.85rem;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- 상단 영역 -->
+    <header>
+      <h1>나의 기록장</h1>
+      <p>일상의 사유와 읽고 쓴 것들을 차곡차곡 남기는 공간입니다.</p>
+      <nav>
+        <a href="#posts">기록</a>
+        <a href="#about">소개</a>
+      </nav>
+    </header>
+
+    <!-- 기록 목록 영역 -->
+    <main id="posts">
+      <article>
+        <div class="post-meta">2026. 11. 29 · 단상</div>
+        <h2>첫 번째 기록을 남기며</h2>
+        <p>
+          남의 플랫폼이 아닌 나만의 주소 위에 첫 문장을 올려 봅니다. 화려한 기능은 없지만, 
+          오래도록 조용히 쌓아갈 수 있는 공간이 되었으면 합니다.
+        </p>
+        <p>
+          새로운 글을 추가하고 싶을 때는 이 파일에서 &lt;article&gt;부터 &lt;/article&gt;까지를 
+          복사해 위쪽에 붙여넣고 내용만 고치면 됩니다.
+        </p>
+      </article>
+
+      <article>
+        <div class="post-meta">2026. 11. 25 · 독서 메모</div>
+        <h2>문장을 오래 붙잡는 법</h2>
+        <p>
+          빠르게 소비되는 글보다 천천히 곱씹게 되는 기록을 남기고 싶습니다. 
+          여백이 넉넉한 화면은 글을 쓰는 태도마저 차분하게 만들어 줍니다.
+        </p>
+      </article>
+    </main>
+
+    <!-- 소개 영역 -->
+    <section id="about" style="margin-top: 72px; padding-top: 32px; border-top: 1px dashed #dcd9d0;">
+      <h3 style="font-size: 1.1rem; margin-bottom: 12px;">소개</h3>
+      <p style="font-size: 0.95rem; color: #555;">
+        이곳에 간단한 자기소개나 연락처(이메일 등)를 적어 두시면 방문자가 주인장을 이해하는 데 도움이 됩니다.
+      </p>
+    </section>
+
+    <!-- 하단 저작권 표기 -->
+    <footer>
+      © 2026 나의 기록장. All rights reserved.
+    </footer>
+  </div>
+
+</body>
+</html>
