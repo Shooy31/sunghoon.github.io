@@ -15,6 +15,8 @@
       --accent-soft: #eef1f4;
       --danger: #b42318;
       --danger-soft: #fef3f2;
+      --ok: #067647;
+      --ok-soft: #ecfdf3;
     }
 
     * {
@@ -43,7 +45,7 @@
       gap: 16px;
       padding-bottom: 24px;
       border-bottom: 1px solid var(--line);
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
 
     header h1 {
@@ -52,22 +54,35 @@
       letter-spacing: -0.02em;
     }
 
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* 검은 동그라미 중앙 정렬 + 버튼 (살짝 확대: 48px) */
     .btn-circle-plus {
-      width: 44px;
-      height: 44px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       border: none;
       background: #111111;
       color: #ffffff;
-      font-size: 1.5rem;
+      font-size: 1.6rem;
+      font-weight: 400;
       line-height: 1;
-      display: inline-flex;
+      display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       padding: 0;
       flex-shrink: 0;
       transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-circle-plus span {
+      display: block;
+      transform: translateY(-1px);
     }
 
     .btn-circle-plus:hover {
@@ -91,6 +106,11 @@
       background: var(--accent-soft);
     }
 
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
     .btn-primary {
       background: var(--accent);
       color: #fff;
@@ -99,8 +119,14 @@
       white-space: nowrap;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: #2b2b2b;
+    }
+
+    .btn-small {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border-radius: 6px;
     }
 
     .card-actions {
@@ -136,11 +162,74 @@
       border-color: #fda29b;
     }
 
+    /* 상태 메시지 및 GitHub 토큰 패널 */
+    .status-bar {
+      display: none;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .status-bar.show {
+      display: block;
+    }
+
+    .status-bar.ok {
+      background: var(--ok-soft);
+      border-color: #abefc6;
+      color: var(--ok);
+    }
+
+    .status-bar.err {
+      background: var(--danger-soft);
+      border-color: #fecdca;
+      color: var(--danger);
+    }
+
+    .token-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+    }
+
+    .token-panel.open {
+      display: block;
+    }
+
+    .token-panel p {
+      margin: 0 0 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .token-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .token-row input {
+      flex: 1;
+      min-width: 220px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
     .toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
 
     .filter-btn.active {
@@ -150,13 +239,72 @@
       font-weight: 600;
     }
 
+    /* 방명록 작성 박스 (방명록 탭 선택 시 표시) */
+    .guestbook-box {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 22px;
+    }
+
+    .guestbook-box.open {
+      display: block;
+    }
+
+    .guestbook-box h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .guestbook-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .guestbook-box input,
+    .guestbook-box textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .guestbook-box textarea {
+      min-height: 90px;
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    .guestbook-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .guestbook-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* 글 작성/수정 폼 (본인 모드) */
     .editor-panel {
       display: none;
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 20px;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
 
     .editor-panel.open {
@@ -202,13 +350,6 @@
       line-height: 1.7;
     }
 
-    .save-note {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 8px;
-      line-height: 1.5;
-    }
-
     .editor-actions {
       display: flex;
       justify-content: flex-end;
@@ -216,6 +357,7 @@
       margin-top: 12px;
     }
 
+    /* 글 목록 */
     .diary-list {
       display: flex;
       flex-direction: column;
@@ -250,6 +392,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .tag {
@@ -259,6 +402,11 @@
       border-radius: 999px;
       font-weight: 600;
       font-size: 0.78rem;
+    }
+
+    .author-badge {
+      font-size: 0.8rem;
+      color: var(--muted);
     }
 
     .diary-title {
@@ -309,7 +457,8 @@
     }
 
     @media (max-width: 560px) {
-      .editor-grid {
+      .editor-grid,
+      .guestbook-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -319,15 +468,34 @@
   <div class="container">
     <header>
       <h1>윤성훈의 homepage</h1>
-      <button
-        id="openEditorBtn"
-        class="btn-circle-plus"
-        type="button"
-        aria-label="글 추가"
-        title="새 글 작성 및 파일 저장"
-      >+</button>
+      <div class="header-right">
+        <button id="tokenToggleBtn" class="btn-small" type="button" style="display: none;">GitHub 자동저장 설정</button>
+        <button
+          id="openEditorBtn"
+          class="btn-circle-plus"
+          type="button"
+          aria-label="글 추가"
+          title="새 글 작성"
+        ><span>+</span></button>
+      </div>
     </header>
 
+    <div id="statusBar" class="status-bar" role="status" aria-live="polite"></div>
+
+    <!-- 본인 모드 전용 GitHub 토큰 설정 창 -->
+    <section id="tokenPanel" class="token-panel" aria-label="GitHub 자동 업데이트 설정">
+      <p>
+        저장소(<code>shooy31/sunghoon.github.io</code>)의 <code>diary.json</code>에 바로 반영하려면
+        <strong>Contents: Read and write</strong> 권한이 있는 GitHub 토큰을 입력하세요.
+      </p>
+      <div class="token-row">
+        <input id="tokenInput" type="password" placeholder="github_pat_... 토큰 입력">
+        <button id="saveTokenBtn" class="btn-primary btn-small" type="button">토큰 저장</button>
+        <button id="clearTokenBtn" class="btn-small" type="button">토큰 지우기</button>
+      </div>
+    </section>
+
+    <!-- 본인 모드 글 작성/수정 폼 -->
     <section id="editorPanel" class="editor-panel" aria-label="일기 작성 및 수정">
       <h2 id="editorHeading" class="editor-heading">새 글 작성</h2>
       <div class="editor-grid">
@@ -348,24 +516,41 @@
         <label for="bodyInput">내용</label>
         <textarea id="bodyInput" placeholder="오늘 있었던 일이나 떠오른 문장을 자유롭게 적어보세요."></textarea>
       </div>
-      <div class="save-note">
-        저장하면 diary.json이 내려받아집니다. 다운로드 폴더에 예전 diary.json이 있다면 먼저 지운 뒤 새 파일을 GitHub 저장소에 올려 주세요.
-      </div>
       <div class="editor-actions">
         <button id="cancelBtn" type="button">취소</button>
-        <button id="savePostBtn" class="btn-primary" type="button">저장하고 diary.json 받기</button>
+        <button id="savePostBtn" class="btn-primary" type="button">GitHub에 바로 저장</button>
       </div>
     </section>
 
+    <!-- 분류 버튼 (전체 / 일상 / 메모 / 방명록 / 기타) -->
     <div id="filterBar" class="toolbar" role="group" aria-label="글 분류 필터"></div>
+
+    <!-- 방명록 탭 선택 시 누구나 작성할 수 있는 입력 폼 -->
+    <section id="guestbookBox" class="guestbook-box" aria-label="방명록 남기기">
+      <h2>방명록 남기기</h2>
+      <div class="guestbook-grid">
+        <input id="guestNameInput" type="text" placeholder="이름 (미입력 시 방문자)">
+        <input id="guestTitleInput" type="text" placeholder="한줄 제목 (미입력 시 방명록)">
+      </div>
+      <textarea id="guestBodyInput" placeholder="방문 소감이나 인사를 자유롭게 남겨주세요."></textarea>
+      <div class="guestbook-footer">
+        <span class="guestbook-hint">남겨주신 방명록은 이 페이지의 방명록 목록에 표시됩니다.</span>
+        <button id="submitGuestBtn" class="btn-primary" type="button">방명록 등록</button>
+      </div>
+    </section>
 
     <main id="diaryList" class="diary-list"></main>
   </div>
 
   <script>
-    const CATEGORIES = ['일상', '메모', '기타'];
+    const GITHUB_OWNER = 'shooy31';
+    const GITHUB_REPO = 'sunghoon.github.io';
+    const DIARY_FILE_PATH = 'diary.json';
+
+    const CATEGORIES = ['일상', '메모', '방명록', '기타'];
     const STORAGE_KEY = 'sunghoon_homepage_diary_v1';
     const OWNER_STORAGE_KEY = 'sunghoon_homepage_owner_mode';
+    const TOKEN_STORAGE_KEY = 'sunghoon_homepage_gh_token';
     const OWNER_KEY = 'sh2026';
 
     let isOwner = checkOwnerMode();
@@ -376,6 +561,13 @@
 
     const diaryListEl = document.getElementById('diaryList');
     const filterBarEl = document.getElementById('filterBar');
+    const statusBarEl = document.getElementById('statusBar');
+    const tokenToggleBtn = document.getElementById('tokenToggleBtn');
+    const tokenPanelEl = document.getElementById('tokenPanel');
+    const tokenInput = document.getElementById('tokenInput');
+    const saveTokenBtn = document.getElementById('saveTokenBtn');
+    const clearTokenBtn = document.getElementById('clearTokenBtn');
+
     const editorPanelEl = document.getElementById('editorPanel');
     const editorHeadingEl = document.getElementById('editorHeading');
     const openEditorBtn = document.getElementById('openEditorBtn');
@@ -386,6 +578,22 @@
     const titleInput = document.getElementById('titleInput');
     const bodyInput = document.getElementById('bodyInput');
 
+    const guestbookBoxEl = document.getElementById('guestbookBox');
+    const guestNameInput = document.getElementById('guestNameInput');
+    const guestTitleInput = document.getElementById('guestTitleInput');
+    const guestBodyInput = document.getElementById('guestBodyInput');
+    const submitGuestBtn = document.getElementById('submitGuestBtn');
+
+    function showStatus(message, type = '') {
+      statusBarEl.textContent = message;
+      statusBarEl.className = `status-bar show ${type}`.trim();
+    }
+
+    function clearStatus() {
+      statusBarEl.textContent = '';
+      statusBarEl.className = 'status-bar';
+    }
+
     function checkOwnerMode() {
       const params = new URLSearchParams(window.location.search);
       const queryOwner = params.get('owner');
@@ -395,7 +603,7 @@
         } catch (e) {}
         return true;
       }
-      if (queryOwner === 'off') {
+      if (params.get('owner') === 'off') {
         try {
           localStorage.removeItem(OWNER_STORAGE_KEY);
         } catch (e) {}
@@ -408,17 +616,44 @@
       }
     }
 
-    function applyOwnerVisibility() {
-      openEditorBtn.style.display = isOwner ? 'inline-flex' : 'none';
-      if (!isOwner) {
-        resetAndCloseEditor();
+    function getSavedToken() {
+      try {
+        return (localStorage.getItem(TOKEN_STORAGE_KEY) || '').trim();
+      } catch (e) {
+        return '';
       }
+    }
+
+    function setSavedToken(token) {
+      try {
+        if (token) {
+          localStorage.setItem(TOKEN_STORAGE_KEY, token.trim());
+        } else {
+          localStorage.removeItem(TOKEN_STORAGE_KEY);
+        }
+      } catch (e) {}
+    }
+
+    function applyOwnerVisibility() {
+      openEditorBtn.style.display = isOwner ? 'flex' : 'none';
+      tokenToggleBtn.style.display = isOwner ? 'inline-flex' : 'none';
+      if (!isOwner) {
+        tokenPanelEl.classList.remove('open');
+        resetAndCloseEditor();
+      } else {
+        tokenInput.value = getSavedToken();
+      }
+    }
+
+    function syncGuestbookVisibility() {
+      const showGuestbook = selectedCategory === '방명록';
+      guestbookBoxEl.classList.toggle('open', showGuestbook);
     }
 
     function resetAndCloseEditor() {
       editingPostId = null;
       editorHeadingEl.textContent = '새 글 작성';
-      savePostBtn.textContent = '저장하고 diary.json 받기';
+      savePostBtn.textContent = 'GitHub에 바로 저장';
       titleInput.value = '';
       bodyInput.value = '';
       editorPanelEl.classList.remove('open');
@@ -427,7 +662,7 @@
     function openCreateEditor() {
       editingPostId = null;
       editorHeadingEl.textContent = '새 글 작성';
-      savePostBtn.textContent = '저장하고 diary.json 받기';
+      savePostBtn.textContent = 'GitHub에 바로 저장';
       setTodayDate();
       categoryInput.value = CATEGORIES[0];
       titleInput.value = '';
@@ -440,7 +675,7 @@
     function openEditEditor(post) {
       editingPostId = post.id;
       editorHeadingEl.textContent = '글 수정';
-      savePostBtn.textContent = '수정 완료하고 diary.json 받기';
+      savePostBtn.textContent = '수정 내용 GitHub에 저장';
       dateInput.value = post.date && /^\d{4}-\d{2}-\d{2}$/.test(post.date) ? post.date : getTodayString();
       categoryInput.value = CATEGORIES.includes(post.category) ? post.category : CATEGORIES[0];
       titleInput.value = post.title;
@@ -491,47 +726,96 @@
       }
     }
 
+    function getDiaryFileUrl() {
+      const baseDir = window.location.href.endsWith('/')
+        ? window.location.href
+        : window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+      return new URL(`${DIARY_FILE_PATH}?t=${Date.now()}`, baseDir).toString();
+    }
+
+    function encodeUtf8ToBase64(text) {
+      const bytes = new TextEncoder().encode(text);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i += 1) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    // GitHub Contents API를 통해 diary.json 자동 업데이트
+    async function syncDiaryJsonToGitHub(postsData, token, commitMessage) {
+      const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${DIARY_FILE_PATH}`;
+      const headers = {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      };
+
+      let existingSha = null;
+      const getRes = await fetch(`${apiUrl}?ref=main`, {
+        headers,
+        cache: 'no-store'
+      });
+
+      if (getRes.status === 200) {
+        const fileInfo = await getRes.json();
+        existingSha = fileInfo.sha || null;
+      } else if (getRes.status !== 404) {
+        const errBody = await getRes.json().catch(() => ({}));
+        throw new Error(errBody.message || `GitHub 파일 조회 실패 (${getRes.status})`);
+      }
+
+      const payload = {
+        site: '윤성훈의 homepage',
+        exportedAt: new Date().toISOString(),
+        posts: postsData
+      };
+
+      const putBody = {
+        message: commitMessage,
+        content: encodeUtf8ToBase64(JSON.stringify(payload, null, 2)),
+        branch: 'main'
+      };
+      if (existingSha) {
+        putBody.sha = existingSha;
+      }
+
+      const putRes = await fetch(apiUrl, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify(putBody)
+      });
+
+      if (!putRes.ok) {
+        const errBody = await putRes.json().catch(() => ({}));
+        throw new Error(errBody.message || `GitHub 저장 실패 (${putRes.status})`);
+      }
+    }
+
     async function initPosts() {
+      const localPosts = loadLocalPosts();
       try {
-        const baseDir = window.location.href.endsWith('/')
-          ? window.location.href
-          : window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
-        const diaryUrl = new URL(`diary.json?t=${Date.now()}`, baseDir);
-        const res = await fetch(diaryUrl.toString(), { cache: 'no-store' });
+        const res = await fetch(getDiaryFileUrl(), { cache: 'no-store' });
         if (res.ok) {
           const remoteData = await res.json();
           const remotePosts = extractPosts(remoteData);
           if (remotePosts) {
-            posts = [...remotePosts].sort((a, b) => b.id - a.id);
+            const merged = new Map();
+            remotePosts.forEach((p) => merged.set(p.id, p));
+            localPosts.forEach((p) => {
+              if (!merged.has(p.id)) merged.set(p.id, p);
+            });
+            posts = Array.from(merged.values()).sort((a, b) => b.id - a.id);
             savePostsToStorage();
             render();
             return;
           }
         }
       } catch (e) {
-        // diary.json이 아직 없는 상태면 로컬 기록만 표시
+        // 원격 diary.json이 아직 없거나 오프라인인 경우 로컬 데이터 사용
       }
-      posts = loadLocalPosts();
+      posts = localPosts.sort((a, b) => b.id - a.id);
       render();
-    }
-
-    function downloadPostsAsFile(dataToSave) {
-      const payload = {
-        site: '윤성훈의 homepage',
-        exportedAt: new Date().toISOString(),
-        posts: dataToSave
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], {
-        type: 'application/json;charset=utf-8'
-      });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'diary.json';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
     }
 
     function getTodayString() {
@@ -558,6 +842,9 @@
 
       diaryListEl.innerHTML = filtered.map((post) => {
         const isExpanded = expandedIds.has(post.id);
+        const authorHtml = post.author
+          ? `<span class="author-badge">작성자: ${escapeHtml(post.author)}</span>`
+          : '';
         const actionsHtml = isOwner
           ? `
             <div class="card-actions">
@@ -572,6 +859,7 @@
               <div class="meta-left">
                 <span class="tag">${escapeHtml(post.category)}</span>
                 <span>${escapeHtml(post.date)}</span>
+                ${authorHtml}
               </div>
               ${actionsHtml}
             </div>
@@ -595,7 +883,31 @@
         .replace(/'/g, '&#039;');
     }
 
-    diaryListEl.addEventListener('click', (e) => {
+    tokenToggleBtn.addEventListener('click', () => {
+      if (!isOwner) return;
+      tokenInput.value = getSavedToken();
+      tokenPanelEl.classList.toggle('open');
+    });
+
+    saveTokenBtn.addEventListener('click', () => {
+      if (!isOwner) return;
+      const val = tokenInput.value.trim();
+      if (!val) {
+        alert('GitHub 토큰을 입력해 주세요.');
+        return;
+      }
+      setSavedToken(val);
+      tokenPanelEl.classList.remove('open');
+      showStatus('GitHub 토큰이 저장되었습니다. 이제 글 저장 시 자동으로 반영됩니다.', 'ok');
+    });
+
+    clearTokenBtn.addEventListener('click', () => {
+      setSavedToken('');
+      tokenInput.value = '';
+      showStatus('저장된 GitHub 토큰을 지웠습니다.', 'ok');
+    });
+
+    diaryListEl.addEventListener('click', async (e) => {
       const editBtn = e.target.closest('.btn-edit');
       if (editBtn) {
         e.stopPropagation();
@@ -616,14 +928,31 @@
         const confirmed = confirm('이 글을 삭제하시겠습니까?');
         if (!confirmed) return;
 
+        const prevPosts = [...posts];
         posts = posts.filter((item) => item.id !== targetId);
         expandedIds.delete(targetId);
         if (editingPostId === targetId) {
           resetAndCloseEditor();
         }
         savePostsToStorage();
-        downloadPostsAsFile(posts);
         render();
+
+        const token = getSavedToken();
+        if (!token) {
+          showStatus('로컬에서 삭제되었습니다. GitHub 자동저장 토큰을 설정하면 저장소에도 자동 반영됩니다.', 'err');
+          return;
+        }
+
+        try {
+          showStatus('GitHub 저장소에서 삭제를 반영하는 중입니다...');
+          await syncDiaryJsonToGitHub(posts, token, `Delete post ${targetId}`);
+          showStatus('GitHub 저장소에 삭제가 반영되었습니다. (1~2분 내 공개 페이지 적용)', 'ok');
+        } catch (err) {
+          posts = prevPosts;
+          savePostsToStorage();
+          render();
+          showStatus(`GitHub 반영 실패: ${err.message}`, 'err');
+        }
         return;
       }
 
@@ -645,6 +974,7 @@
       filterBarEl.querySelectorAll('.filter-btn').forEach((el) => {
         el.classList.toggle('active', el === btn);
       });
+      syncGuestbookVisibility();
       render();
     });
 
@@ -661,7 +991,7 @@
       resetAndCloseEditor();
     });
 
-    savePostBtn.addEventListener('click', () => {
+    savePostBtn.addEventListener('click', async () => {
       if (!isOwner) return;
       const title = titleInput.value.trim();
       const body = bodyInput.value.trim();
@@ -673,7 +1003,18 @@
         return;
       }
 
-      if (editingPostId !== null) {
+      const token = getSavedToken();
+      if (!token) {
+        tokenPanelEl.classList.add('open');
+        tokenInput.focus();
+        showStatus('자동 업데이트를 위해 먼저 GitHub 자동저장 설정에 토큰을 저장해 주세요.', 'err');
+        return;
+      }
+
+      const prevPosts = [...posts];
+      const isEditing = editingPostId !== null;
+
+      if (isEditing) {
         posts = posts.map((item) => (
           item.id === editingPostId
             ? { ...item, date, category, title, body }
@@ -691,19 +1032,86 @@
       }
 
       savePostsToStorage();
-      downloadPostsAsFile(posts);
-
       selectedCategory = '전체';
       filterBarEl.querySelectorAll('.filter-btn').forEach((el) => {
         el.classList.toggle('active', el.dataset.category === '전체');
       });
-
+      syncGuestbookVisibility();
       resetAndCloseEditor();
       render();
+
+      savePostBtn.disabled = true;
+      try {
+        showStatus('GitHub 저장소에 diary.json을 자동 업데이트하는 중입니다...');
+        await syncDiaryJsonToGitHub(
+          posts,
+          token,
+          isEditing ? `Update diary post: ${title}` : `Add diary post: ${title}`
+        );
+        showStatus('GitHub 저장소에 바로 저장되었습니다. (1~2분 뒤 반영)', 'ok');
+      } catch (err) {
+        posts = prevPosts;
+        savePostsToStorage();
+        render();
+        showStatus(`GitHub 저장 실패: ${err.message}`, 'err');
+      } finally {
+        savePostBtn.disabled = false;
+      }
+    });
+
+    // 누구나 방명록에 글을 남길 수 있는 기능
+    submitGuestBtn.addEventListener('click', async () => {
+      const author = (guestNameInput.value || '').trim() || '방문자';
+      const title = (guestTitleInput.value || '').trim() || `${author}님의 방명록`;
+      const body = (guestBodyInput.value || '').trim();
+
+      if (!body) {
+        alert('방명록 내용을 입력해 주세요.');
+        guestBodyInput.focus();
+        return;
+      }
+
+      const prevPosts = [...posts];
+      const newGuestPost = {
+        id: Date.now(),
+        date: getTodayString(),
+        category: '방명록',
+        author,
+        title,
+        body
+      };
+
+      posts = [newGuestPost, ...posts];
+      savePostsToStorage();
+      guestNameInput.value = '';
+      guestTitleInput.value = '';
+      guestBodyInput.value = '';
+      render();
+
+      const token = getSavedToken();
+      if (!token) {
+        showStatus('방명록이 이 브라우저에 등록되었습니다.', 'ok');
+        return;
+      }
+
+      submitGuestBtn.disabled = true;
+      try {
+        showStatus('방명록을 GitHub 저장소에 반영하는 중입니다...');
+        await syncDiaryJsonToGitHub(posts, token, `Add guestbook entry by ${author}`);
+        showStatus('방명록이 등록되고 저장소에 반영되었습니다.', 'ok');
+      } catch (err) {
+        posts = prevPosts;
+        savePostsToStorage();
+        render();
+        showStatus(`방명록 저장 실패: ${err.message}`, 'err');
+      } finally {
+        submitGuestBtn.disabled = false;
+      }
     });
 
     applyOwnerVisibility();
     initCategoryControls();
+    syncGuestbookVisibility();
     initPosts();
   </script>
 </body>
