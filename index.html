@@ -19,10 +19,37 @@
       --accent-soft: #efeee9;
       --danger: #b42318;
       --danger-soft: #fef3f2;
+      --danger-border: #fecdca;
       --ok: #067647;
       --ok-soft: #ecfdf3;
+      --ok-border: #abefc6;
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.03);
       --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.04);
+      --plus-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      --plus-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.16);
+    }
+
+    body.dark {
+      --bg: #141416;
+      --surface: #1d1d21;
+      --text: #f3f3f5;
+      --text-body: #d4d4d8;
+      --muted: #9a9aa2;
+      --line: #2d2d33;
+      --line-strong: #3f3f47;
+      --accent: #f4f4f5;
+      --accent-hover: #ffffff;
+      --accent-soft: #28282e;
+      --danger: #f97066;
+      --danger-soft: #2c181a;
+      --danger-border: #592629;
+      --ok: #47cd89;
+      --ok-soft: #132820;
+      --ok-border: #1e4d3b;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
+      --plus-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+      --plus-shadow-hover: 0 4px 14px rgba(0, 0, 0, 0.6);
     }
 
     * {
@@ -37,6 +64,7 @@
       margin: 0;
       padding: 0;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .container {
@@ -66,7 +94,7 @@
     .header-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .btn-circle-plus {
@@ -75,7 +103,7 @@
       border-radius: 50%;
       border: none;
       background: var(--accent);
-      color: #ffffff;
+      color: var(--bg);
       font-size: 1.45rem;
       font-weight: 400;
       line-height: 1;
@@ -85,7 +113,7 @@
       cursor: pointer;
       padding: 0;
       flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      box-shadow: var(--plus-shadow);
       transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
     }
 
@@ -97,7 +125,7 @@
     .btn-circle-plus:hover {
       background: var(--accent-hover);
       transform: translateY(-1px) scale(1.04);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      box-shadow: var(--plus-shadow-hover);
     }
 
     button {
@@ -125,7 +153,7 @@
 
     .btn-primary {
       background: var(--accent);
-      color: #ffffff;
+      color: var(--bg);
       border-color: var(--accent);
       font-weight: 600;
       white-space: nowrap;
@@ -137,9 +165,10 @@
     }
 
     .btn-small {
-      padding: 5px 11px;
+      padding: 6px 11px;
       font-size: 0.8rem;
       border-radius: 7px;
+      white-space: nowrap;
     }
 
     .card-actions {
@@ -167,13 +196,12 @@
       font-size: 0.76rem;
       color: var(--danger);
       background: var(--surface);
-      border-color: #fecdca;
+      border-color: var(--danger-border);
       border-radius: 6px;
     }
 
     .btn-delete:hover {
       background: var(--danger-soft);
-      border-color: #fda29b;
     }
 
     input[type="text"],
@@ -196,7 +224,7 @@
     select:focus,
     textarea:focus {
       outline: none;
-      border-color: #9e988c;
+      border-color: var(--line-strong);
       background: var(--surface);
     }
 
@@ -216,13 +244,13 @@
 
     .status-bar.ok {
       background: var(--ok-soft);
-      border-color: #abefc6;
+      border-color: var(--ok-border);
       color: var(--ok);
     }
 
     .status-bar.err {
       background: var(--danger-soft);
-      border-color: #fecdca;
+      border-color: var(--danger-border);
       color: var(--danger);
     }
 
@@ -257,11 +285,20 @@
       min-width: 220px;
     }
 
+    /* 분류 버튼 및 글 개수 행 */
+    .list-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
     .toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 7px;
-      margin-bottom: 22px;
     }
 
     .filter-btn {
@@ -280,9 +317,16 @@
 
     .filter-btn.active {
       background: var(--accent);
-      color: #ffffff;
+      color: var(--bg);
       border-color: var(--accent);
       font-weight: 600;
+    }
+
+    .post-count {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 500;
+      padding-right: 2px;
     }
 
     .editor-panel {
@@ -427,7 +471,8 @@
       padding: 44px 16px;
       border: 1px dashed var(--line);
       border-radius: 14px;
-      background: rgba(255, 255, 255, 0.5);
+      background: var(--surface);
+      opacity: 0.85;
     }
 
     @media (max-width: 560px) {
@@ -448,6 +493,7 @@
     <header>
       <h1>윤성훈의 homepage</h1>
       <div class="header-right">
+        <button id="themeToggleBtn" class="btn-small" type="button" aria-label="다크 모드 전환">다크 모드</button>
         <button id="tokenToggleBtn" class="btn-small" type="button" style="display: none;">GitHub 자동저장 설정</button>
         <button
           id="openEditorBtn"
@@ -499,7 +545,10 @@
       </div>
     </section>
 
-    <div id="filterBar" class="toolbar" role="group" aria-label="글 분류 필터"></div>
+    <div class="list-meta-bar">
+      <div id="filterBar" class="toolbar" role="group" aria-label="글 분류 필터"></div>
+      <div id="postCount" class="post-count" aria-live="polite">총 0편</div>
+    </div>
 
     <main id="diaryList" class="diary-list"></main>
   </div>
@@ -515,6 +564,7 @@
     const STORAGE_KEY = 'sunghoon_homepage_diary_v1';
     const OWNER_STORAGE_KEY = 'sunghoon_homepage_owner_mode';
     const TOKEN_STORAGE_KEY = 'sunghoon_homepage_gh_token';
+    const THEME_STORAGE_KEY = 'sunghoon_homepage_dark_mode';
     const OWNER_KEY = 'sh2026';
 
     let isOwner = checkOwnerMode();
@@ -525,7 +575,9 @@
 
     const diaryListEl = document.getElementById('diaryList');
     const filterBarEl = document.getElementById('filterBar');
+    const postCountEl = document.getElementById('postCount');
     const statusBarEl = document.getElementById('statusBar');
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
     const tokenToggleBtn = document.getElementById('tokenToggleBtn');
     const tokenPanelEl = document.getElementById('tokenPanel');
     const tokenInput = document.getElementById('tokenInput');
@@ -541,6 +593,27 @@
     const categoryInput = document.getElementById('categoryInput');
     const titleInput = document.getElementById('titleInput');
     const bodyInput = document.getElementById('bodyInput');
+
+    function initTheme() {
+      let isDark = false;
+      try {
+        isDark = localStorage.getItem(THEME_STORAGE_KEY) === 'true';
+      } catch (e) {}
+      applyTheme(isDark);
+    }
+
+    function applyTheme(isDark) {
+      document.body.classList.toggle('dark', isDark);
+      themeToggleBtn.textContent = isDark ? '라이트 모드' : '다크 모드';
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, String(isDark));
+      } catch (e) {}
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      const nextDark = !document.body.classList.contains('dark');
+      applyTheme(nextDark);
+    });
 
     function showStatus(message, type = '') {
       statusBarEl.textContent = message;
@@ -782,6 +855,10 @@
         ? posts
         : posts.filter((item) => item.category === selectedCategory);
 
+      postCountEl.textContent = selectedCategory === '전체'
+        ? `총 ${filtered.length}편`
+        : `${selectedCategory} ${filtered.length}편`;
+
       if (filtered.length === 0) {
         diaryListEl.innerHTML = `<div class="empty-msg">선택한 '${escapeHtml(selectedCategory)}' 분류에 아직 기록이 없습니다.</div>`;
         return;
@@ -958,7 +1035,11 @@
       const isEditing = editingPostId !== null;
 
       if (isEditing) {
-        diaryPostsSafeUpdate();
+        posts = posts.map((item) => (
+          item.id === editingPostId
+            ? { ...item, date, category, title, body }
+            : item
+        ));
       } else {
         const newPost = {
           id: Date.now(),
@@ -968,14 +1049,6 @@
           body
         };
         posts = [newPost, ...posts];
-      }
-
-      function diaryPostsSafeUpdate() {
-        posts = posts.map((item) => (
-          item.id === editingPostId
-            ? { ...item, date, category, title, body }
-            : item
-        ));
       }
 
       savePostsToStorage();
@@ -1005,6 +1078,7 @@
       }
     });
 
+    initTheme();
     applyOwnerVisibility();
     initCategoryControls();
     initPosts();
