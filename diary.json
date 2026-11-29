@@ -1,6 +1,6 @@
 {
   "site": "윤성훈의 homepage",
-  "exportedAt": "2026-11-29T17:05:23.409Z",
+  "exportedAt": "2026-11-29T17:05:30.268Z",
   "posts": [
     {
       "id": 1795971922925,
@@ -8,13 +8,6 @@
       "category": "생각",
       "title": "test",
       "body": "test"
-    },
-    {
-      "id": 1795963841913,
-      "date": "2026-11-29",
-      "category": "메모",
-      "title": "2",
-      "body": "2"
     }
   ]
 }
