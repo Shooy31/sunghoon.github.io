@@ -11,7 +11,7 @@
       --text: #272727;
       --muted: #6e6e6e;
       --line: #e5e1d8;
-      --accent: #2c3e50;
+      --accent: #111111;
       --accent-soft: #eef1f4;
     }
 
@@ -50,6 +50,30 @@
       letter-spacing: -0.02em;
     }
 
+    /* 검은 동그라미 안에 + 버튼 */
+    .btn-circle-plus {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: #111111;
+      color: #ffffff;
+      font-size: 1.5rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-circle-plus:hover {
+      background: #2e2e2e;
+      transform: scale(1.05);
+    }
+
     button {
       font-family: inherit;
       cursor: pointer;
@@ -75,15 +99,23 @@
     }
 
     .btn-primary:hover {
-      background: #1b2836;
+      background: #2b2b2b;
     }
 
-    /* 분류 필터 바 */
+    /* 분류 및 파일 툴바 */
+    .toolbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
     .toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 24px;
     }
 
     .filter-btn.active {
@@ -138,6 +170,12 @@
       min-height: 150px;
       resize: vertical;
       line-height: 1.7;
+    }
+
+    .save-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 8px;
     }
 
     .editor-actions {
@@ -236,10 +274,6 @@
     }
 
     @media (max-width: 560px) {
-      header {
-        flex-direction: column;
-        align-items: flex-start;
-      }
       .editor-grid {
         grid-template-columns: 1fr;
       }
@@ -250,7 +284,13 @@
   <div class="container">
     <header>
       <h1>윤성훈의 homepage</h1>
-      <button id="openEditorBtn" class="btn-primary" type="button">+ 글 추가</button>
+      <button
+        id="openEditorBtn"
+        class="btn-circle-plus"
+        type="button"
+        aria-label="글 추가"
+        title="새 글 작성 및 파일 저장"
+      >+</button>
     </header>
 
     <!-- 새 일기 작성 영역 -->
@@ -273,14 +313,21 @@
         <label for="bodyInput">내용</label>
         <textarea id="bodyInput" placeholder="오늘 있었던 일이나 떠오른 문장을 자유롭게 적어보세요."></textarea>
       </div>
+      <div class="save-note">저장하기를 누르면 화면에 바로 올라가고, 전체 기록 파일(.json)이 함께 다운로드됩니다.</div>
       <div class="editor-actions">
         <button id="cancelBtn" type="button">취소</button>
-        <button id="savePostBtn" class="btn-primary" type="button">저장하기</button>
+        <button id="savePostBtn" class="btn-primary" type="button">저장하고 파일로 받기</button>
       </div>
     </section>
 
-    <!-- 분류 버튼 영역 -->
-    <div id="filterBar" class="toolbar" role="group" aria-label="글 분류 필터"></div>
+    <!-- 분류 버튼 및 파일 불러오기 -->
+    <div class="toolbar-row">
+      <div id="filterBar" class="toolbar" role="group" aria-label="글 분류 필터"></div>
+      <div>
+        <button id="importFileBtn" type="button">파일 불러오기</button>
+        <input id="fileInput" type="file" accept=".json,application/json" style="display: none;">
+      </div>
+    </div>
 
     <!-- 일기 목록 영역 -->
     <main id="diaryList" class="diary-list"></main>
@@ -302,6 +349,8 @@
     const openEditorBtn = document.getElementById('openEditorBtn');
     const cancelBtn = document.getElementById('cancelBtn');
     const savePostBtn = document.getElementById('savePostBtn');
+    const importFileBtn = document.getElementById('importFileBtn');
+    const fileInput = document.getElementById('fileInput');
     const dateInput = document.getElementById('dateInput');
     const categoryInput = document.getElementById('categoryInput');
     const titleInput = document.getElementById('titleInput');
@@ -334,20 +383,44 @@
       return [...initialPosts];
     }
 
-    function savePosts() {
+    function savePostsToStorage() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
       } catch (e) {
-        console.error('기록 저장 중 오류:', e);
+        console.error('브라우저 저장 중 오류:', e);
       }
     }
 
-    function setTodayDate() {
+    function downloadPostsAsFile(dataToSave, fileDate) {
+      const payload = {
+        site: '윤성훈의 homepage',
+        exportedAt: new Date().toISOString(),
+        posts: dataToSave
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: 'application/json;charset=utf-8'
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const safeDate = (fileDate || getTodayString()).replace(/[^0-9-]/g, '');
+      link.href = url;
+      link.download = `diary-${safeDate}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function getTodayString() {
       const now = new Date();
       const yyyy = now.getFullYear();
       const mm = String(now.getMonth() + 1).padStart(2, '0');
       const dd = String(now.getDate()).padStart(2, '0');
-      dateInput.value = `${yyyy}-${mm}-${dd}`;
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function setTodayDate() {
+      dateInput.value = getTodayString();
     }
 
     function render() {
@@ -401,3 +474,102 @@
     });
 
     filterBarEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      selectedCategory = btn.dataset.category;
+      filterBarEl.querySelectorAll('.filter-btn').forEach((el) => {
+        el.classList.toggle('active', el === btn);
+      });
+      render();
+    });
+
+    openEditorBtn.addEventListener('click', () => {
+      editorPanelEl.classList.toggle('open');
+      if (editorPanelEl.classList.contains('open')) {
+        setTodayDate();
+        titleInput.focus();
+      }
+    });
+
+    cancelBtn.addEventListener('click', () => {
+      editorPanelEl.classList.remove('open');
+      titleInput.value = '';
+      bodyInput.value = '';
+    });
+
+    savePostBtn.addEventListener('click', () => {
+      const title = titleInput.value.trim();
+      const body = bodyInput.value.trim();
+      const date = dateInput.value;
+      const category = categoryInput.value;
+
+      if (!title || !body) {
+        alert('제목과 내용을 모두 입력해 주세요.');
+        return;
+      }
+
+      const newPost = {
+        id: Date.now(),
+        date: date || '날짜 미상',
+        category,
+        title,
+        body
+      };
+
+      posts = [newPost, ...posts];
+      savePostsToStorage();
+      downloadPostsAsFile(posts, date);
+
+      selectedCategory = '전체';
+      filterBarEl.querySelectorAll('.filter-btn').forEach((el) => {
+        el.classList.toggle('active', el.dataset.category === '전체');
+      });
+
+      titleInput.value = '';
+      bodyInput.value = '';
+      editorPanelEl.classList.remove('open');
+      render();
+    });
+
+    importFileBtn.addEventListener('click', () => {
+      fileInput.click();
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const parsed = JSON.parse(String(event.target.result));
+          const loadedList = Array.isArray(parsed)
+            ? parsed
+            : (Array.isArray(parsed.posts) ? parsed.posts : null);
+
+          if (!loadedList) {
+            alert('올바른 일기 파일 형식이 아닙니다.');
+            return;
+          }
+
+          posts = loadedList;
+          savePostsToStorage();
+          selectedCategory = '전체';
+          filterBarEl.querySelectorAll('.filter-btn').forEach((el) => {
+            el.classList.toggle('active', el.dataset.category === '전체');
+          });
+          render();
+          alert('기록 파일을 불러왔습니다.');
+        } catch (err) {
+          alert('파일을 읽는 중 오류가 발생했습니다.');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+      fileInput.value = '';
+    });
+
+    initCategoryControls();
+    render();
+  </script>
+</body>
+</html>
