@@ -366,7 +366,6 @@
     const CATEGORIES = ['일상', '메모', '기타'];
     const STORAGE_KEY = 'sunghoon_homepage_diary_v1';
     const OWNER_STORAGE_KEY = 'sunghoon_homepage_owner_mode';
-    // 아래 값을 나만 아는 값으로 바꿔 사용하세요.
     const OWNER_KEY = 'sh2026';
 
     let isOwner = checkOwnerMode();
@@ -441,4 +440,271 @@
     function openEditEditor(post) {
       editingPostId = post.id;
       editorHeadingEl.textContent = '글 수정';
-      savePostBtn.textContent = '수정 완료하고 diary.json 받기
+      savePostBtn.textContent = '수정 완료하고 diary.json 받기';
+      dateInput.value = post.date && /^\d{4}-\d{2}-\d{2}$/.test(post.date) ? post.date : getTodayString();
+      categoryInput.value = CATEGORIES.includes(post.category) ? post.category : CATEGORIES[0];
+      titleInput.value = post.title;
+      bodyInput.value = post.body;
+      editorPanelEl.classList.add('open');
+      titleInput.focus();
+      editorPanelEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function initCategoryControls() {
+      categoryInput.innerHTML = CATEGORIES
+        .map((cat) => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`)
+        .join('');
+
+      const filterTargets = ['전체', ...CATEGORIES];
+      filterBarEl.innerHTML = filterTargets
+        .map((cat) => {
+          const activeClass = cat === selectedCategory ? 'active' : '';
+          return `<button class="filter-btn ${activeClass}" data-category="${escapeHtml(cat)}" type="button">${escapeHtml(cat)}</button>`;
+        })
+        .join('');
+    }
+
+    function extractPosts(data) {
+      if (Array.isArray(data)) return data;
+      if (data && Array.isArray(data.posts)) return data.posts;
+      return null;
+    }
+
+    function loadLocalPosts() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = extractPosts(JSON.parse(saved));
+          if (parsed) return parsed;
+        }
+      } catch (e) {
+        console.error('로컬 데이터 읽기 오류:', e);
+      }
+      return [];
+    }
+
+    function savePostsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+      } catch (e) {
+        console.error('브라우저 저장 중 오류:', e);
+      }
+    }
+
+    async function initPosts() {
+      try {
+        const baseDir = window.location.href.endsWith('/')
+          ? window.location.href
+          : window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+        const diaryUrl = new URL(`diary.json?t=${Date.now()}`, baseDir);
+        const res = await fetch(diaryUrl.toString(), { cache: 'no-store' });
+        if (res.ok) {
+          const remoteData = await res.json();
+          const remotePosts = extractPosts(remoteData);
+          if (remotePosts) {
+            posts = [...remotePosts].sort((a, b) => b.id - a.id);
+            savePostsToStorage();
+            render();
+            return;
+          }
+        }
+      } catch (e) {
+        // diary.json이 아직 없는 상태면 로컬 기록만 표시
+      }
+      posts = loadLocalPosts();
+      render();
+    }
+
+    function downloadPostsAsFile(dataToSave) {
+      const payload = {
+        site: '윤성훈의 homepage',
+        exportedAt: new Date().toISOString(),
+        posts: dataToSave
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: 'application/json;charset=utf-8'
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'diary.json';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function getTodayString() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function setTodayDate() {
+      dateInput.value = getTodayString();
+    }
+
+    function render() {
+      const filtered = selectedCategory === '전체'
+        ? posts
+        : posts.filter((item) => item.category === selectedCategory);
+
+      if (filtered.length === 0) {
+        diaryListEl.innerHTML = `<div class="empty-msg">선택한 '${escapeHtml(selectedCategory)}' 분류에 아직 기록이 없습니다.</div>`;
+        return;
+      }
+
+      diaryListEl.innerHTML = filtered.map((post) => {
+        const isExpanded = expandedIds.has(post.id);
+        const actionsHtml = isOwner
+          ? `
+            <div class="card-actions">
+              <button class="btn-edit" data-edit-id="${post.id}" type="button">수정</button>
+              <button class="btn-delete" data-delete-id="${post.id}" type="button">삭제</button>
+            </div>
+          `
+          : '';
+        return `
+          <article class="diary-card ${isExpanded ? 'expanded' : ''}" data-id="${post.id}">
+            <div class="diary-meta">
+              <div class="meta-left">
+                <span class="tag">${escapeHtml(post.category)}</span>
+                <span>${escapeHtml(post.date)}</span>
+              </div>
+              ${actionsHtml}
+            </div>
+            <h2 class="diary-title">${escapeHtml(post.title)}</h2>
+            <p class="diary-body">${escapeHtml(post.body)}</p>
+            <div class="card-footer">
+              <span>클릭하여 ${isExpanded ? '접기' : '전체 읽기'}</span>
+              <span class="toggle-hint">${isExpanded ? '접기 ▲' : '펼치기 ▼'}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    diaryListEl.addEventListener('click', (e) => {
+      const editBtn = e.target.closest('.btn-edit');
+      if (editBtn) {
+        e.stopPropagation();
+        if (!isOwner) return;
+        const targetId = Number(editBtn.dataset.editId);
+        const targetPost = posts.find((item) => item.id === targetId);
+        if (targetPost) {
+          openEditEditor(targetPost);
+        }
+        return;
+      }
+
+      const deleteBtn = e.target.closest('.btn-delete');
+      if (deleteBtn) {
+        e.stopPropagation();
+        if (!isOwner) return;
+        const targetId = Number(deleteBtn.dataset.deleteId);
+        const confirmed = confirm('이 글을 삭제하시겠습니까?');
+        if (!confirmed) return;
+
+        posts = posts.filter((item) => item.id !== targetId);
+        expandedIds.delete(targetId);
+        if (editingPostId === targetId) {
+          resetAndCloseEditor();
+        }
+        savePostsToStorage();
+        downloadPostsAsFile(posts);
+        render();
+        return;
+      }
+
+      const card = e.target.closest('.diary-card');
+      if (!card) return;
+      const id = Number(card.dataset.id);
+      if (expandedIds.has(id)) {
+        expandedIds.delete(id);
+      } else {
+        expandedIds.add(id);
+      }
+      render();
+    });
+
+    filterBarEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      selectedCategory = btn.dataset.category;
+      filterBarEl.querySelectorAll('.filter-btn').forEach((el) => {
+        el.classList.toggle('active', el === btn);
+      });
+      render();
+    });
+
+    openEditorBtn.addEventListener('click', () => {
+      if (!isOwner) return;
+      if (editorPanelEl.classList.contains('open') && editingPostId === null) {
+        resetAndCloseEditor();
+      } else {
+        openCreateEditor();
+      }
+    });
+
+    cancelBtn.addEventListener('click', () => {
+      resetAndCloseEditor();
+    });
+
+    savePostBtn.addEventListener('click', () => {
+      if (!isOwner) return;
+      const title = titleInput.value.trim();
+      const body = bodyInput.value.trim();
+      const date = dateInput.value || getTodayString();
+      const category = categoryInput.value;
+
+      if (!title || !body) {
+        alert('제목과 내용을 모두 입력해 주세요.');
+        return;
+      }
+
+      if (editingPostId !== null) {
+        posts = posts.map((item) => (
+          item.id === editingPostId
+            ? { ...item, date, category, title, body }
+            : item
+        ));
+      } else {
+        const newPost = {
+          id: Date.now(),
+          date,
+          category,
+          title,
+          body
+        };
+        posts = [newPost, ...posts];
+      }
+
+      savePostsToStorage();
+      downloadPostsAsFile(posts);
+
+      selectedCategory = '전체';
+      filterBarEl.querySelectorAll('.filter-btn').forEach((el) => {
+        el.classList.toggle('active', el.dataset.category === '전체');
+      });
+
+      resetAndCloseEditor();
+      render();
+    });
+
+    applyOwnerVisibility();
+    initCategoryControls();
+    initPosts();
+  </script>
+</body>
+</html>
