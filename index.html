@@ -395,7 +395,7 @@
         } catch (e) {}
         return true;
       }
-      if (params.get('owner') === 'off') {
+      if (queryOwner === 'off') {
         try {
           localStorage.removeItem(OWNER_STORAGE_KEY);
         } catch (e) {}
