@@ -8,9 +8,9 @@
     :root {
       --bg: #faf9f6;
       --surface: #ffffff;
-      --text: #272727;
-      --muted: #6e6e6e;
-      --light-muted: #9a9a9a;
+      --text: #222222;
+      --muted: #767676;
+      --light-muted: #9e9e9e;
       --line: #e5e1d8;
       --accent: #111111;
       --accent-soft: #eef1f4;
@@ -135,7 +135,8 @@
       gap: 6px;
     }
 
-    .btn-edit {
+    .btn-edit,
+    .btn-reply {
       padding: 4px 10px;
       font-size: 0.78rem;
       color: var(--text);
@@ -144,7 +145,8 @@
       border-radius: 6px;
     }
 
-    .btn-edit:hover {
+    .btn-edit:hover,
+    .btn-reply:hover {
       background: var(--accent-soft);
     }
 
@@ -448,17 +450,19 @@
       margin-bottom: 6px;
     }
 
+    /* 이름: 본문보다 작고 회색 */
     .guestbook-author {
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 0.8rem;
+      font-weight: 500;
       color: var(--muted);
     }
 
+    /* 본문: 이름보다 크고 선명한 텍스트 */
     .guestbook-body {
       margin: 0;
-      color: #2f2f2f;
-      font-size: 0.95rem;
-      line-height: 1.7;
+      color: var(--text);
+      font-size: 0.98rem;
+      line-height: 1.72;
       white-space: pre-line;
       word-break: keep-all;
     }
@@ -466,8 +470,67 @@
     .guestbook-date {
       margin-top: 10px;
       text-align: right;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--light-muted);
+    }
+
+    /* 방명록 주인장 답글 영역 */
+    .guestbook-reply {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--bg);
+      border-left: 3px solid #c9c3b8;
+      border-radius: 6px;
+    }
+
+    .guestbook-reply-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .guestbook-reply-body {
+      margin: 0;
+      font-size: 0.92rem;
+      color: #333333;
+      white-space: pre-line;
+      word-break: keep-all;
+    }
+
+    .guestbook-reply-date {
+      margin-top: 6px;
+      text-align: right;
+      font-size: 0.72rem;
+      color: var(--light-muted);
+    }
+
+    /* 방명록 답글 입력창 (본인 모드 전용) */
+    .reply-editor {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .reply-editor textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .reply-editor-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 8px;
     }
 
     .empty-msg {
@@ -576,6 +639,7 @@
     let posts = [];
     let selectedCategory = '전체';
     let editingPostId = null;
+    let replyingPostId = null;
     const expandedIds = new Set();
 
     const diaryListEl = document.getElementById('diaryList');
@@ -652,6 +716,7 @@
       tokenToggleBtn.style.display = isOwner ? 'inline-flex' : 'none';
       if (!isOwner) {
         tokenPanelEl.classList.remove('open');
+        replyingPostId = null;
         resetAndCloseEditor();
       } else {
         tokenInput.value = getSavedToken();
@@ -691,7 +756,7 @@
       savePostBtn.textContent = '수정 내용 GitHub에 저장';
       dateInput.value = post.date && /^\d{4}-\d{2}-\d{2}$/.test(post.date) ? post.date : getTodayString();
       categoryInput.value = CATEGORIES.includes(post.category) ? post.category : CATEGORIES[0];
-      titleInput.value = post.title || '';
+      titleInput.value = post.category === '방명록' ? (post.author || post.title || '') : (post.title || '');
       bodyInput.value = post.body || '';
       editorPanelEl.classList.add('open');
       titleInput.focus();
@@ -843,8 +908,9 @@
     }
 
     function render() {
+      // '전체' 탭에서는 방명록 제외(일상, 메모, 기타만 표시), '방명록' 탭에서는 방명록만 표시
       const filtered = selectedCategory === '전체'
-        ? posts
+        ? posts.filter((item) => item.category !== '방명록')
         : posts.filter((item) => item.category === selectedCategory);
 
       if (filtered.length === 0) {
@@ -853,6 +919,57 @@
       }
 
       diaryListEl.innerHTML = filtered.map((post) => {
+        if (post.category === '방명록') {
+          const displayName = (post.author || post.title || '방문자').trim();
+          const hasReply = Boolean(post.reply && post.reply.trim());
+          const isReplying = isOwner && replyingPostId === post.id;
+
+          const guestActionsHtml = isOwner
+            ? `
+              <div class="card-actions">
+                <button class="btn-reply" data-reply-id="${post.id}" type="button">${hasReply ? '답글 수정' : '답글'}</button>
+                <button class="btn-edit" data-edit-id="${post.id}" type="button">수정</button>
+                <button class="btn-delete" data-delete-id="${post.id}" type="button">삭제</button>
+              </div>
+            `
+            : '';
+
+          const replyDisplayHtml = hasReply
+            ? `
+              <div class="guestbook-reply">
+                <div class="guestbook-reply-label">윤성훈</div>
+                <p class="guestbook-reply-body">${escapeHtml(post.reply)}</p>
+                ${post.replyDate ? `<div class="guestbook-reply-date">${escapeHtml(post.replyDate)}</div>` : ''}
+              </div>
+            `
+            : '';
+
+          const replyEditorHtml = isReplying
+            ? `
+              <div class="reply-editor" data-reply-box-id="${post.id}">
+                <textarea class="reply-textarea" placeholder="방명록 답글을 입력하세요 (비우고 저장하면 답글이 삭제됩니다)">${escapeHtml(post.reply || '')}</textarea>
+                <div class="reply-editor-actions">
+                  <button class="btn-small btn-reply-cancel" type="button">취소</button>
+                  <button class="btn-primary btn-small btn-reply-save" data-reply-save-id="${post.id}" type="button">답글 저장</button>
+                </div>
+              </div>
+            `
+            : '';
+
+          return `
+            <article class="guestbook-card" data-id="${post.id}">
+              <div class="guestbook-card-top">
+                <span class="guestbook-author">${escapeHtml(displayName)}</span>
+                ${guestActionsHtml}
+              </div>
+              <p class="guestbook-body">${escapeHtml(post.body)}</p>
+              <div class="guestbook-date">${escapeHtml(post.date)}</div>
+              ${replyDisplayHtml}
+              ${replyEditorHtml}
+            </article>
+          `;
+        }
+
         const actionsHtml = isOwner
           ? `
             <div class="card-actions">
@@ -862,22 +979,6 @@
           `
           : '';
 
-        // 방명록 카드: 이름만 작게, 전체 내용 표시, 우측 하단에 날짜 작고 옅은 회색으로 표시
-        if (post.category === '방명록') {
-          const displayName = (post.author || post.title || '방문자').trim();
-          return `
-            <article class="guestbook-card" data-id="${post.id}">
-              <div class="guestbook-card-top">
-                <span class="guestbook-author">${escapeHtml(displayName)}</span>
-                ${actionsHtml}
-              </div>
-              <p class="guestbook-body">${escapeHtml(post.body)}</p>
-              <div class="guestbook-date">${escapeHtml(post.date)}</div>
-            </article>
-          `;
-        }
-
-        // 일반 일기/메모/기타 카드: 제목 + 2줄 미리보기 + 클릭 시 전체 펼치기
         const isExpanded = expandedIds.has(post.id);
         return `
           <article class="diary-card ${isExpanded ? 'expanded' : ''}" data-id="${post.id}">
@@ -933,6 +1034,78 @@
     });
 
     diaryListEl.addEventListener('click', async (e) => {
+      // 방명록 답글 열기
+      const replyBtn = e.target.closest('.btn-reply');
+      if (replyBtn) {
+        e.stopPropagation();
+        if (!isOwner) return;
+        const targetId = Number(replyBtn.dataset.replyId);
+        replyingPostId = replyingPostId === targetId ? null : targetId;
+        render();
+        if (replyingPostId !== null) {
+          const box = diaryListEl.querySelector(`.reply-editor[data-reply-box-id="${targetId}"] textarea`);
+          if (box) box.focus();
+        }
+        return;
+      }
+
+      // 방명록 답글 취소
+      const replyCancelBtn = e.target.closest('.btn-reply-cancel');
+      if (replyCancelBtn) {
+        e.stopPropagation();
+        replyingPostId = null;
+        render();
+        return;
+      }
+
+      // 방명록 답글 저장
+      const replySaveBtn = e.target.closest('.btn-reply-save');
+      if (replySaveBtn) {
+        e.stopPropagation();
+        if (!isOwner) return;
+        const targetId = Number(replySaveBtn.dataset.replySaveId);
+        const replyBox = diaryListEl.querySelector(`.reply-editor[data-reply-box-id="${targetId}"]`);
+        const textarea = replyBox ? replyBox.querySelector('.reply-textarea') : null;
+        const replyText = textarea ? textarea.value.trim() : '';
+
+        const prevPosts = [...posts];
+        posts = posts.map((item) => {
+          if (item.id !== targetId) return item;
+          if (!replyText) {
+            const { reply, replyDate, ...rest } = item;
+            return rest;
+          }
+          return {
+            ...item,
+            reply: replyText,
+            replyDate: getTodayString()
+          };
+        });
+
+        replyingPostId = null;
+        savePostsToStorage();
+        render();
+
+        const token = getSavedToken();
+        if (!token) {
+          showStatus('답글이 로컬에 저장되었습니다. GitHub 저장소에도 반영하려면 토큰을 설정해 주세요.', 'err');
+          return;
+        }
+
+        try {
+          showStatus('방명록 답글을 GitHub 저장소에 반영하는 중입니다...');
+          await syncDiaryJsonToGitHub(posts, token, `Reply to guestbook ${targetId}`);
+          showStatus('방명록 답글이 GitHub 저장소에 반영되었습니다.', 'ok');
+        } catch (err) {
+          posts = prevPosts;
+          savePostsToStorage();
+          render();
+          showStatus(`답글 저장 실패: ${err.message}`, 'err');
+        }
+        return;
+      }
+
+      // 수정 버튼
       const editBtn = e.target.closest('.btn-edit');
       if (editBtn) {
         e.stopPropagation();
@@ -945,6 +1118,7 @@
         return;
       }
 
+      // 삭제 버튼
       const deleteBtn = e.target.closest('.btn-delete');
       if (deleteBtn) {
         e.stopPropagation();
@@ -958,6 +1132,9 @@
         expandedIds.delete(targetId);
         if (editingPostId === targetId) {
           resetAndCloseEditor();
+        }
+        if (replyingPostId === targetId) {
+          replyingPostId = null;
         }
         savePostsToStorage();
         render();
@@ -981,6 +1158,7 @@
         return;
       }
 
+      // 일반 카드 펼치기/접기 (방명록 카드는 전체 내용이 항상 노출되므로 토글 제외)
       const card = e.target.closest('.diary-card');
       if (!card) return;
       const id = Number(card.dataset.id);
@@ -1065,9 +1243,10 @@
       }
 
       savePostsToStorage();
-      selectedCategory = '전체';
+      const targetTab = category === '방명록' ? '방명록' : '전체';
+      selectedCategory = targetTab;
       filterBarEl.querySelectorAll('.filter-btn').forEach((el) => {
-        el.classList.toggle('active', el.dataset.category === '전체');
+        el.classList.toggle('active', el.dataset.category === targetTab);
       });
       syncGuestbookVisibility();
       resetAndCloseEditor();
