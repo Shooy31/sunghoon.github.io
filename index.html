@@ -13,6 +13,8 @@
       --line: #e5e1d8;
       --accent: #111111;
       --accent-soft: #eef1f4;
+      --danger: #b42318;
+      --danger-soft: #fef3f2;
     }
 
     * {
@@ -101,19 +103,25 @@
       background: #2b2b2b;
     }
 
-    .toolbar-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 24px;
+    .btn-delete {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      color: var(--danger);
+      background: var(--surface);
+      border-color: #fecdca;
+      border-radius: 6px;
+    }
+
+    .btn-delete:hover {
+      background: var(--danger-soft);
+      border-color: #fda29b;
     }
 
     .toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      margin-bottom: 24px;
     }
 
     .filter-btn.active {
@@ -173,6 +181,7 @@
       font-size: 0.8rem;
       color: var(--muted);
       margin-top: 8px;
+      line-height: 1.5;
     }
 
     .editor-actions {
@@ -204,11 +213,18 @@
 
     .diary-meta {
       display: flex;
+      justify-content: space-between;
       align-items: center;
       gap: 8px;
       font-size: 0.82rem;
       color: var(--muted);
       margin-bottom: 8px;
+    }
+
+    .meta-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .tag {
@@ -306,20 +322,16 @@
         <label for="bodyInput">내용</label>
         <textarea id="bodyInput" placeholder="오늘 있었던 일이나 떠오른 문장을 자유롭게 적어보세요."></textarea>
       </div>
-      <div class="save-note">저장 시 diary.json 파일이 내려받아집니다. 이 파일을 GitHub 저장소에 올리면 모든 기기에서 볼 수 있습니다.</div>
+      <div class="save-note">
+        저장하면 diary.json이 내려받아집니다. 다운로드 폴더에 예전 diary.json이 있다면 먼저 지운 뒤 새 파일을 GitHub 저장소에 올려 주세요.
+      </div>
       <div class="editor-actions">
         <button id="cancelBtn" type="button">취소</button>
         <button id="savePostBtn" class="btn-primary" type="button">저장하고 diary.json 받기</button>
       </div>
     </section>
 
-    <div class="toolbar-row">
-      <div id="filterBar" class="toolbar" role="group" aria-label="글 분류 필터"></div>
-      <div>
-        <button id="importFileBtn" type="button">파일 불러오기</button>
-        <input id="fileInput" type="file" accept=".json,application/json" style="display: none;">
-      </div>
-    </div>
+    <div id="filterBar" class="toolbar" role="group" aria-label="글 분류 필터"></div>
 
     <main id="diaryList" class="diary-list"></main>
   </div>
@@ -338,8 +350,6 @@
     const openEditorBtn = document.getElementById('openEditorBtn');
     const cancelBtn = document.getElementById('cancelBtn');
     const savePostBtn = document.getElementById('savePostBtn');
-    const importFileBtn = document.getElementById('importFileBtn');
-    const fileInput = document.getElementById('fileInput');
     const dateInput = document.getElementById('dateInput');
     const categoryInput = document.getElementById('categoryInput');
     const titleInput = document.getElementById('titleInput');
@@ -386,31 +396,24 @@
       }
     }
 
-    // GitHub 저장소에 올린 diary.json 우선 불러오기
+    // GitHub 저장소에 있는 diary.json을 기준으로 불러오기
     async function initPosts() {
-      const localPosts = loadLocalPosts();
       try {
         const res = await fetch(`./diary.json?t=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
           const remoteData = await res.json();
           const remotePosts = extractPosts(remoteData);
           if (remotePosts) {
-            // 서버 파일(diary.json)과 로컬 임시 작성 글을 ID 기준으로 병합
-            const mergedMap = new Map();
-            remotePosts.forEach((p) => mergedMap.set(p.id, p));
-            localPosts.forEach((p) => {
-              if (!mergedMap.has(p.id)) mergedMap.set(p.id, p);
-            });
-            posts = Array.from(mergedMap.values()).sort((a, b) => b.id - a.id);
+            posts = [...remotePosts].sort((a, b) => b.id - a.id);
             savePostsToStorage();
             render();
             return;
           }
         }
       } catch (e) {
-        // 아직 diary.json을 올리지 않은 상태면 로컬 데이터만 사용
+        // diary.json이 아직 없는 상태면 로컬 기록만 표시
       }
-      posts = localPosts;
+      posts = loadLocalPosts();
       render();
     }
 
@@ -460,8 +463,11 @@
         return `
           <article class="diary-card ${isExpanded ? 'expanded' : ''}" data-id="${post.id}">
             <div class="diary-meta">
-              <span class="tag">${escapeHtml(post.category)}</span>
-              <span>${escapeHtml(post.date)}</span>
+              <div class="meta-left">
+                <span class="tag">${escapeHtml(post.category)}</span>
+                <span>${escapeHtml(post.date)}</span>
+              </div>
+              <button class="btn-delete" data-delete-id="${post.id}" type="button">삭제</button>
             </div>
             <h2 class="diary-title">${escapeHtml(post.title)}</h2>
             <p class="diary-body">${escapeHtml(post.body)}</p>
@@ -484,6 +490,21 @@
     }
 
     diaryListEl.addEventListener('click', (e) => {
+      const deleteBtn = e.target.closest('.btn-delete');
+      if (deleteBtn) {
+        e.stopPropagation();
+        const targetId = Number(deleteBtn.dataset.deleteId);
+        const confirmed = confirm('이 글을 삭제하시겠습니까?');
+        if (!confirmed) return;
+
+        posts = posts.filter((item) => item.id !== targetId);
+        expandedIds.delete(targetId);
+        savePostsToStorage();
+        downloadPostsAsFile(posts);
+        render();
+        return;
+      }
+
       const card = e.target.closest('.diary-card');
       if (!card) return;
       const id = Number(card.dataset.id);
@@ -551,39 +572,6 @@
       bodyInput.value = '';
       editorPanelEl.classList.remove('open');
       render();
-    });
-
-    importFileBtn.addEventListener('click', () => {
-      fileInput.click();
-    });
-
-    fileInput.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        try {
-          const parsed = extractPosts(JSON.parse(String(event.target.result)));
-          if (!parsed) {
-            alert('올바른 일기 파일 형식이 아닙니다.');
-            return;
-          }
-
-          posts = parsed;
-          savePostsToStorage();
-          selectedCategory = '전체';
-          filterBarEl.querySelectorAll('.filter-btn').forEach((el) => {
-            el.classList.toggle('active', el.dataset.category === '전체');
-          });
-          render();
-          alert('기록 파일을 불러왔습니다.');
-        } catch (err) {
-          alert('파일을 읽는 중 오류가 발생했습니다.');
-        }
-      };
-      reader.readAsText(file, 'utf-8');
-      fileInput.value = '';
     });
 
     initCategoryControls();
