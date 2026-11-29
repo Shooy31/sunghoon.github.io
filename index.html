@@ -3,148 +3,401 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>나의 기록장</title>
+  <title>윤성훈의 homepage</title>
   <style>
-    /* 전체 배경 및 글씨체 설정 */
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --text: #272727;
+      --muted: #6e6e6e;
+      --line: #e5e1d8;
+      --accent: #2c3e50;
+      --accent-soft: #eef1f4;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
-      background-color: #faf9f6; /* 눈이 편안한 미색 배경 */
-      color: #2c2c2c;
-      line-height: 1.8;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
       margin: 0;
       padding: 0;
     }
 
-    /* 콘텐츠 영역 가운데 정렬 및 최대 너비 제한 */
     .container {
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto;
-      padding: 60px 24px;
+      padding: 48px 20px 80px;
     }
 
-    /* 상단 헤더 (제목 및 한 줄 소개) */
     header {
-      margin-bottom: 56px;
-      border-bottom: 1px solid #e5e2dc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
       padding-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 24px;
     }
 
     header h1 {
-      font-size: 1.8rem;
-      font-weight: 700;
-      margin: 0 0 8px 0;
+      margin: 0;
+      font-size: 1.75rem;
       letter-spacing: -0.02em;
     }
 
-    header p {
-      color: #666;
-      font-size: 0.95rem;
-      margin: 0;
-    }
-
-    /* 내비게이션 메뉴 */
-    nav {
-      margin-top: 16px;
-      display: flex;
-      gap: 20px;
-    }
-
-    nav a {
-      text-decoration: none;
-      color: #444;
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
       font-size: 0.9rem;
-      font-weight: 500;
+      padding: 8px 14px;
+      transition: all 0.15s ease;
     }
 
-    nav a:hover {
-      color: #000;
-      text-decoration: underline;
+    button:hover {
+      background: var(--accent-soft);
     }
 
-    /* 개별 글(기록) 스타일 */
-    article {
-      margin-bottom: 64px;
-    }
-
-    .post-meta {
-      font-size: 0.85rem;
-      color: #888;
-      margin-bottom: 6px;
-    }
-
-    article h2 {
-      font-size: 1.35rem;
-      margin: 0 0 16px 0;
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
       font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: #1b2836;
+    }
+
+    /* 분류 필터 바 */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* 글 작성 폼 */
+    .editor-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 28px;
+    }
+
+    .editor-panel.open {
+      display: block;
+    }
+
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .editor-panel label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .editor-panel input,
+    .editor-panel select,
+    .editor-panel textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .editor-panel textarea {
+      min-height: 150px;
+      resize: vertical;
+      line-height: 1.7;
+    }
+
+    .editor-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* 일기 카드 */
+    .diary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .diary-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px 22px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .diary-card:hover {
+      border-color: #c7c0b2;
+      transform: translateY(-1px);
+    }
+
+    .diary-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .tag {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    .diary-title {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+      font-weight: 700;
       letter-spacing: -0.01em;
     }
 
-    article p {
-      margin: 0 0 16px 0;
-      word-break: keep-all; /* 한글 단어 단위 줄바꿈 */
+    /* 기본 상태: 2줄 미리보기 */
+    .diary-body {
+      margin: 0;
+      color: #3d3d3d;
+      font-size: 0.95rem;
+      white-space: pre-line;
+      word-break: keep-all;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
-    /* 하단 푸터 */
-    footer {
-      margin-top: 80px;
-      padding-top: 24px;
-      border-top: 1px solid #e5e2dc;
-      font-size: 0.85rem;
-      color: #888;
+    /* 펼쳐진 상태: 전체 본문 표시 */
+    .diary-card.expanded .diary-body {
+      display: block;
+      -webkit-line-clamp: unset;
+      overflow: visible;
+    }
+
+    .card-footer {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .toggle-hint {
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 16px;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+    }
+
+    @media (max-width: 560px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .editor-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
-
   <div class="container">
-    <!-- 상단 영역 -->
     <header>
-      <h1>나의 기록장</h1>
-      <p>일상의 사유와 읽고 쓴 것들을 차곡차곡 남기는 공간입니다.</p>
-      <nav>
-        <a href="#posts">기록</a>
-        <a href="#about">소개</a>
-      </nav>
+      <h1>윤성훈의 homepage</h1>
+      <button id="openEditorBtn" class="btn-primary" type="button">+ 글 추가</button>
     </header>
 
-    <!-- 기록 목록 영역 -->
-    <main id="posts">
-      <article>
-        <div class="post-meta">2026. 11. 29 · 단상</div>
-        <h2>첫 번째 기록을 남기며</h2>
-        <p>
-          남의 플랫폼이 아닌 나만의 주소 위에 첫 문장을 올려 봅니다. 화려한 기능은 없지만, 
-          오래도록 조용히 쌓아갈 수 있는 공간이 되었으면 합니다.
-        </p>
-        <p>
-          새로운 글을 추가하고 싶을 때는 이 파일에서 &lt;article&gt;부터 &lt;/article&gt;까지를 
-          복사해 위쪽에 붙여넣고 내용만 고치면 됩니다.
-        </p>
-      </article>
-
-      <article>
-        <div class="post-meta">2026. 11. 25 · 독서 메모</div>
-        <h2>문장을 오래 붙잡는 법</h2>
-        <p>
-          빠르게 소비되는 글보다 천천히 곱씹게 되는 기록을 남기고 싶습니다. 
-          여백이 넉넉한 화면은 글을 쓰는 태도마저 차분하게 만들어 줍니다.
-        </p>
-      </article>
-    </main>
-
-    <!-- 소개 영역 -->
-    <section id="about" style="margin-top: 72px; padding-top: 32px; border-top: 1px dashed #dcd9d0;">
-      <h3 style="font-size: 1.1rem; margin-bottom: 12px;">소개</h3>
-      <p style="font-size: 0.95rem; color: #555;">
-        이곳에 간단한 자기소개나 연락처(이메일 등)를 적어 두시면 방문자가 주인장을 이해하는 데 도움이 됩니다.
-      </p>
+    <!-- 새 일기 작성 영역 -->
+    <section id="editorPanel" class="editor-panel" aria-label="새 일기 작성">
+      <div class="editor-grid">
+        <div>
+          <label for="dateInput">날짜</label>
+          <input id="dateInput" type="date">
+        </div>
+        <div>
+          <label for="categoryInput">분류</label>
+          <select id="categoryInput"></select>
+        </div>
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label for="titleInput">제목</label>
+        <input id="titleInput" type="text" placeholder="오늘의 제목을 입력하세요">
+      </div>
+      <div>
+        <label for="bodyInput">내용</label>
+        <textarea id="bodyInput" placeholder="오늘 있었던 일이나 떠오른 문장을 자유롭게 적어보세요."></textarea>
+      </div>
+      <div class="editor-actions">
+        <button id="cancelBtn" type="button">취소</button>
+        <button id="savePostBtn" class="btn-primary" type="button">저장하기</button>
+      </div>
     </section>
 
-    <!-- 하단 저작권 표기 -->
-    <footer>
-      © 2026 나의 기록장. All rights reserved.
-    </footer>
+    <!-- 분류 버튼 영역 -->
+    <div id="filterBar" class="toolbar" role="group" aria-label="글 분류 필터"></div>
+
+    <!-- 일기 목록 영역 -->
+    <main id="diaryList" class="diary-list"></main>
   </div>
 
-</body>
-</html>
+  <script>
+    const CATEGORIES = ['일상', '메모', '기타'];
+    const STORAGE_KEY = 'sunghoon_homepage_diary_v1';
+
+    const initialPosts = [];
+
+    let posts = loadPosts();
+    let selectedCategory = '전체';
+    const expandedIds = new Set();
+
+    const diaryListEl = document.getElementById('diaryList');
+    const filterBarEl = document.getElementById('filterBar');
+    const editorPanelEl = document.getElementById('editorPanel');
+    const openEditorBtn = document.getElementById('openEditorBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const savePostBtn = document.getElementById('savePostBtn');
+    const dateInput = document.getElementById('dateInput');
+    const categoryInput = document.getElementById('categoryInput');
+    const titleInput = document.getElementById('titleInput');
+    const bodyInput = document.getElementById('bodyInput');
+
+    function initCategoryControls() {
+      categoryInput.innerHTML = CATEGORIES
+        .map((cat) => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`)
+        .join('');
+
+      const filterTargets = ['전체', ...CATEGORIES];
+      filterBarEl.innerHTML = filterTargets
+        .map((cat) => {
+          const activeClass = cat === selectedCategory ? 'active' : '';
+          return `<button class="filter-btn ${activeClass}" data-category="${escapeHtml(cat)}" type="button">${escapeHtml(cat)}</button>`;
+        })
+        .join('');
+    }
+
+    function loadPosts() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {
+        console.error('저장된 기록을 불러오지 못했습니다:', e);
+      }
+      return [...initialPosts];
+    }
+
+    function savePosts() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+      } catch (e) {
+        console.error('기록 저장 중 오류:', e);
+      }
+    }
+
+    function setTodayDate() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      dateInput.value = `${yyyy}-${mm}-${dd}`;
+    }
+
+    function render() {
+      const filtered = selectedCategory === '전체'
+        ? posts
+        : posts.filter((item) => item.category === selectedCategory);
+
+      if (filtered.length === 0) {
+        diaryListEl.innerHTML = `<div class="empty-msg">선택한 '${escapeHtml(selectedCategory)}' 분류에 아직 기록이 없습니다.</div>`;
+        return;
+      }
+
+      diaryListEl.innerHTML = filtered.map((post) => {
+        const isExpanded = expandedIds.has(post.id);
+        return `
+          <article class="diary-card ${isExpanded ? 'expanded' : ''}" data-id="${post.id}">
+            <div class="diary-meta">
+              <span class="tag">${escapeHtml(post.category)}</span>
+              <span>${escapeHtml(post.date)}</span>
+            </div>
+            <h2 class="diary-title">${escapeHtml(post.title)}</h2>
+            <p class="diary-body">${escapeHtml(post.body)}</p>
+            <div class="card-footer">
+              <span>클릭하여 ${isExpanded ? '접기' : '전체 읽기'}</span>
+              <span class="toggle-hint">${isExpanded ? '접기 ▲' : '펼치기 ▼'}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    diaryListEl.addEventListener('click', (e) => {
+      const card = e.target.closest('.diary-card');
+      if (!card) return;
+      const id = Number(card.dataset.id);
+      if (expandedIds.has(id)) {
+        expandedIds.delete(id);
+      } else {
+        expandedIds.add(id);
+      }
+      render();
+    });
+
+    filterBarEl.addEventListener('click', (e) => {
