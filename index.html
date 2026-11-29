@@ -30,26 +30,26 @@
     }
 
     body.dark {
-      --bg: #141416;
-      --surface: #1d1d21;
-      --text: #f3f3f5;
-      --text-body: #d4d4d8;
-      --muted: #9a9aa2;
-      --line: #2d2d33;
-      --line-strong: #3f3f47;
-      --accent: #f4f4f5;
-      --accent-hover: #ffffff;
-      --accent-soft: #28282e;
-      --danger: #f97066;
-      --danger-soft: #2c181a;
-      --danger-border: #592629;
-      --ok: #47cd89;
-      --ok-soft: #132820;
-      --ok-border: #1e4d3b;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
-      --plus-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
-      --plus-shadow-hover: 0 4px 14px rgba(0, 0, 0, 0.6);
+      --bg: #121215;
+      --surface: #222227;
+      --text: #f4f4f6;
+      --text-body: #e2e2e6;
+      --muted: #a8a8b2;
+      --line: #3a3a42;
+      --line-strong: #54545f;
+      --accent: #ffffff;
+      --accent-hover: #e4e4e7;
+      --accent-soft: #2e2e36;
+      --danger: #ff7a70;
+      --danger-soft: #33191c;
+      --danger-border: #692c32;
+      --ok: #52d693;
+      --ok-soft: #152b22;
+      --ok-border: #255943;
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.48);
+      --plus-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+      --plus-shadow-hover: 0 4px 14px rgba(0, 0, 0, 0.65);
     }
 
     * {
@@ -141,9 +141,20 @@
       transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
 
+    body.dark button {
+      background: #2b2b32;
+      border-color: #464650;
+      color: #e4e4e7;
+    }
+
     button:hover:not(:disabled) {
       background: var(--accent-soft);
       border-color: var(--line-strong);
+    }
+
+    body.dark button:hover:not(:disabled) {
+      background: #363640;
+      border-color: #5d5d69;
     }
 
     button:disabled {
@@ -159,9 +170,20 @@
       white-space: nowrap;
     }
 
+    body.dark .btn-primary {
+      background: #ffffff;
+      color: #121215;
+      border-color: #ffffff;
+    }
+
     .btn-primary:hover:not(:disabled) {
       background: var(--accent-hover);
       border-color: var(--accent-hover);
+    }
+
+    body.dark .btn-primary:hover:not(:disabled) {
+      background: #e4e4e7;
+      border-color: #e4e4e7;
     }
 
     .btn-small {
@@ -186,6 +208,12 @@
       border-radius: 6px;
     }
 
+    body.dark .btn-edit {
+      background: #2b2b32;
+      border-color: #464650;
+      color: #c7c7d1;
+    }
+
     .btn-edit:hover {
       color: var(--text);
       background: var(--accent-soft);
@@ -198,6 +226,12 @@
       background: var(--surface);
       border-color: var(--danger-border);
       border-radius: 6px;
+    }
+
+    body.dark .btn-delete {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
     }
 
     .btn-delete:hover {
@@ -218,6 +252,16 @@
       background: var(--bg);
       color: var(--text);
       transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    body.dark input[type="text"],
+    body.dark input[type="password"],
+    body.dark input[type="date"],
+    body.dark select,
+    body.dark textarea {
+      background: #18181c;
+      border-color: #3d3d46;
+      color: #f4f4f6;
     }
 
     input:focus,
@@ -285,7 +329,6 @@
       min-width: 220px;
     }
 
-    /* 분류 버튼 및 글 개수 행 */
     .list-meta-bar {
       display: flex;
       justify-content: space-between;
@@ -310,15 +353,33 @@
       border: 1px solid var(--line);
     }
 
+    body.dark .filter-btn {
+      background: #2b2b32;
+      border-color: #464650;
+      color: #c8c8d2;
+    }
+
     .filter-btn:hover {
       color: var(--text);
       background: var(--accent-soft);
+    }
+
+    body.dark .filter-btn:hover {
+      color: #ffffff;
+      background: #363640;
     }
 
     .filter-btn.active {
       background: var(--accent);
       color: var(--bg);
       border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    body.dark .filter-btn.active {
+      background: #ffffff;
+      color: #121215;
+      border-color: #ffffff;
       font-weight: 600;
     }
 
@@ -424,6 +485,11 @@
       font-size: 0.75rem;
     }
 
+    body.dark .tag {
+      background: #32323c;
+      color: #e4e4e7;
+    }
+
     .diary-title {
       margin: 0 0 8px;
       font-size: 1.12rem;
@@ -472,7 +538,7 @@
       border: 1px dashed var(--line);
       border-radius: 14px;
       background: var(--surface);
-      opacity: 0.85;
+      opacity: 0.9;
     }
 
     @media (max-width: 560px) {
