@@ -56,7 +56,6 @@
       box-sizing: border-box;
     }
 
-    /* 노트북 125% 확대 수준에 맞춘 기준 폰트 크기 */
     html {
       font-size: 19px;
     }
@@ -73,9 +72,9 @@
     }
 
     .container {
-      max-width: 780px;
+      max-width: 920px;
       margin: 0 auto;
-      padding: 40px 20px 76px;
+      padding: 36px 24px 72px;
     }
 
     header {
@@ -83,14 +82,14 @@
       justify-content: space-between;
       align-items: center;
       gap: 14px;
-      padding-bottom: 18px;
+      padding-bottom: 16px;
       border-bottom: 1px solid var(--line);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     header h1 {
       margin: 0;
-      font-size: 1.45rem;
+      font-size: 1.48rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--text);
@@ -341,7 +340,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .toolbar {
@@ -401,7 +400,7 @@
       border: 1px solid var(--line);
       border-radius: 11px;
       padding: 18px 20px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       box-shadow: var(--shadow-md);
     }
 
@@ -442,18 +441,17 @@
       margin-top: 11px;
     }
 
-    /* 타이트하면서도 125% 스케일에 맞는 글 카드 */
     .diary-list {
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 10px;
     }
 
     .diary-card {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 11px;
-      padding: 14px 18px;
+      padding: 12px 18px;
       box-shadow: var(--shadow-sm);
       cursor: pointer;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -469,27 +467,30 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
+    /* 기존 1.02rem에서 두 단계 확대 */
     .diary-title {
       margin: 0;
-      font-size: 1.02rem;
+      font-size: 1.28rem;
       font-weight: 700;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.02em;
       color: var(--text);
-      line-height: 1.4;
+      line-height: 1.35;
     }
 
+    /* 기존 0.88rem에서 한 단계 확대 + 한두 글자 들여쓰기 + 1줄 미리보기 */
     .diary-body {
       margin: 0;
       color: var(--text-body);
-      font-size: 0.88rem;
+      font-size: 0.96rem;
       line-height: 1.6;
+      text-indent: 0.95rem;
       white-space: pre-line;
       word-break: keep-all;
       display: -webkit-box;
-      -webkit-line-clamp: 2;
+      -webkit-line-clamp: 1;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
@@ -500,9 +501,8 @@
       overflow: visible;
     }
 
-    /* 카드 하단: 좌측에 태그 + 날짜, 우측에 펼치기/접기 */
     .card-footer {
-      margin-top: 11px;
+      margin-top: 9px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -514,8 +514,18 @@
     .footer-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
+    }
+
+    .card-date {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .meta-sep {
+      color: var(--muted);
+      font-size: 0.74rem;
     }
 
     .tag {
@@ -530,11 +540,6 @@
     body.dark .tag {
       background: #3d3d48;
       color: #f0f0f5;
-    }
-
-    .card-date {
-      font-size: 0.75rem;
-      color: var(--muted);
     }
 
     .toggle-hint {
@@ -552,7 +557,7 @@
       text-align: center;
       color: var(--muted);
       font-size: 0.86rem;
-      padding: 36px 16px;
+      padding: 34px 16px;
       border: 1px dashed var(--line);
       border-radius: 11px;
       background: var(--surface);
@@ -564,10 +569,13 @@
         font-size: 16px;
       }
       .container {
-        padding: 28px 14px 56px;
+        padding: 24px 14px 52px;
       }
       header h1 {
         font-size: 1.35rem;
+      }
+      .diary-title {
+        font-size: 1.18rem;
       }
       .editor-grid {
         grid-template-columns: 1fr;
@@ -645,7 +653,7 @@
     const GITHUB_REPO = 'sunghoon.github.io';
     const DIARY_FILE_PATH = 'diary.json';
 
-    const CATEGORIES = ['일상', '메모', '기타'];
+    const CATEGORIES = ['생각', '일상', '문장', '기타'];
     const ALL_TABS = ['전체', ...CATEGORIES];
 
     const STORAGE_KEY = 'sunghoon_homepage_diary_v1';
@@ -971,8 +979,9 @@
             <p class="diary-body">${escapeHtml(post.body)}</p>
             <div class="card-footer">
               <div class="footer-left">
-                <span class="tag">${escapeHtml(post.category)}</span>
                 <span class="card-date">${escapeHtml(post.date)}</span>
+                <span class="meta-sep">-</span>
+                <span class="tag">${escapeHtml(post.category)}</span>
               </div>
               <span class="toggle-hint">${isExpanded ? '접기 ▲' : '펼치기 ▼'}</span>
             </div>
