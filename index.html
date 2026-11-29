@@ -4,29 +4,31 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>윤성훈의 homepage</title>
+  <!-- 차가 담긴 찻잔 일러스트 SVG 파비콘 -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f8f7f4'/%3E%3Cpath d='M24 14c0-3 2-4 2-6M32 13c0-3 2-4 2-6M40 14c0-3 2-4 2-6' stroke='%239a8c7a' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M16 24h28v15c0 7.7-6.3 14-14 14s-14-6.3-14-14V24z' fill='%23ffffff' stroke='%232c2824' stroke-width='3' stroke-linejoin='round'/%3E%3Cellipse cx='30' cy='25.5' rx='12.5' ry='3.5' fill='%239c5a2b'/%3E%3Cpath d='M44 28h4.5c3.6 0 6.5 2.9 6.5 6.5S52.1 41 48.5 41H44' fill='none' stroke='%232c2824' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M14 55h32' stroke='%232c2824' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <style>
     :root {
-      --bg: #f8f7f4;
+      --bg: #f7f6f2;
       --surface: #ffffff;
-      --text: #1f1f1f;
-      --text-body: #333333;
-      --muted: #6f6f6f;
-      --line: #e6e3dc;
-      --line-strong: #d4cfc4;
+      --text: #1c1c1e;
+      --text-body: #323236;
+      --muted: #6e6e73;
+      --line: #e5e2da;
+      --line-strong: #cfc9bc;
       --accent: #18181b;
-      --accent-hover: #323238;
-      --accent-soft: #efeee9;
+      --accent-hover: #303036;
+      --accent-soft: #efede7;
       --danger: #b42318;
       --danger-soft: #fef3f2;
       --danger-border: #fecdca;
       --ok: #067647;
       --ok-soft: #ecfdf3;
       --ok-border: #abefc6;
-      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
-      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.05);
-      --plus-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
-      --plus-shadow-hover: 0 4px 14px rgba(0, 0, 0, 0.2);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.03);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.05);
+      --plus-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+      --plus-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.2);
     }
 
     body.dark {
@@ -74,7 +76,7 @@
     .container {
       max-width: 920px;
       margin: 0 auto;
-      padding: 36px 24px 72px;
+      padding: 40px 24px 76px;
     }
 
     header {
@@ -82,16 +84,16 @@
       justify-content: space-between;
       align-items: center;
       gap: 14px;
-      padding-bottom: 16px;
+      padding-bottom: 18px;
       border-bottom: 1px solid var(--line);
-      margin-bottom: 16px;
+      margin-bottom: 20px;
     }
 
     header h1 {
       margin: 0;
-      font-size: 1.48rem;
+      font-size: 1.5rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
       color: var(--text);
     }
 
@@ -102,13 +104,13 @@
     }
 
     .btn-circle-plus {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       border: none;
       background: var(--accent);
       color: var(--bg);
-      font-size: 1.4rem;
+      font-size: 1.38rem;
       font-weight: 400;
       line-height: 1;
       display: flex;
@@ -139,7 +141,7 @@
       border: 1px solid var(--line);
       background: var(--surface);
       color: var(--text);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 500;
       padding: 7px 13px;
       transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
@@ -334,19 +336,20 @@
       min-width: 210px;
     }
 
+    /* 분류 필터 + 키워드 검색창 + 글 개수 바 */
     .list-meta-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .toolbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 6px;
     }
 
     .filter-btn {
@@ -388,19 +391,85 @@
       font-weight: 600;
     }
 
+    .meta-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      justify-content: flex-end;
+      min-width: 210px;
+    }
+
+    .search-box {
+      position: relative;
+      width: 210px;
+      max-width: 100%;
+    }
+
+    .search-box input {
+      padding: 5px 28px 5px 12px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+
+    body.dark .search-box input {
+      background: #2c2c34;
+      border-color: #525260;
+      color: #f6f6f8;
+    }
+
+    .search-box input:focus {
+      border-color: var(--line-strong);
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1;
+      padding: 2px 5px;
+      display: none;
+      border-radius: 50%;
+    }
+
+    body.dark .search-clear-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+    }
+
+    .search-clear-btn.show {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear-btn:hover {
+      color: var(--text);
+      background: var(--accent-soft);
+    }
+
     .post-count {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
       font-weight: 500;
+      white-space: nowrap;
     }
 
     .editor-panel {
       display: none;
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 11px;
+      border-radius: 12px;
       padding: 18px 20px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
       box-shadow: var(--shadow-md);
     }
 
@@ -408,10 +477,23 @@
       display: block;
     }
 
+    .editor-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
     .editor-heading {
-      margin: 0 0 12px;
+      margin: 0;
       font-size: 0.95rem;
       font-weight: 700;
+    }
+
+    .draft-indicator {
+      font-size: 0.72rem;
+      color: var(--muted);
     }
 
     .editor-grid {
@@ -429,7 +511,7 @@
     }
 
     .editor-panel textarea {
-      min-height: 135px;
+      min-height: 145px;
       resize: vertical;
       line-height: 1.65;
     }
@@ -438,7 +520,7 @@
       display: flex;
       justify-content: flex-end;
       gap: 8px;
-      margin-top: 11px;
+      margin-top: 12px;
     }
 
     .diary-list {
@@ -450,8 +532,8 @@
     .diary-card {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 11px;
-      padding: 12px 18px;
+      border-radius: 12px;
+      padding: 13px 19px;
       box-shadow: var(--shadow-sm);
       cursor: pointer;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -479,7 +561,6 @@
       line-height: 1.35;
     }
 
-    /* 접힌 상태: 1줄 미리보기 + 첫머리가 한두 글자 들여쓰기된 것처럼 보이게 여백 적용 */
     .diary-preview {
       margin: 0;
       color: var(--text-body);
@@ -491,14 +572,14 @@
       text-overflow: ellipsis;
     }
 
-    /* 펼친 상태: 제목과 본문 사이 한 줄 빈 공간 + 모든 문장(각 줄) 들여쓰기 */
     .diary-body-expanded {
       display: none;
       margin-top: 1.6rem;
       color: var(--text-body);
       font-size: 0.96rem;
-      line-height: 1.65;
+      line-height: 1.68;
       word-break: keep-all;
+      cursor: text;
     }
 
     .diary-card.expanded .diary-preview {
@@ -519,7 +600,7 @@
     }
 
     .card-footer {
-      margin-top: 9px;
+      margin-top: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -569,11 +650,22 @@
       text-align: center;
       color: var(--muted);
       font-size: 0.86rem;
-      padding: 34px 16px;
+      padding: 36px 16px;
       border: 1px dashed var(--line);
-      border-radius: 11px;
+      border-radius: 12px;
       background: var(--surface);
       opacity: 0.92;
+    }
+
+    @media (max-width: 640px) {
+      .meta-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .search-box {
+        flex: 1;
+        width: auto;
+      }
     }
 
     @media (max-width: 560px) {
@@ -627,7 +719,10 @@
     </section>
 
     <section id="editorPanel" class="editor-panel" aria-label="일기 작성 및 수정">
-      <h2 id="editorHeading" class="editor-heading">새 글 작성</h2>
+      <div class="editor-header-row">
+        <h2 id="editorHeading" class="editor-heading">새 글 작성</h2>
+        <span id="draftIndicator" class="draft-indicator"></span>
+      </div>
       <div class="editor-grid">
         <div>
           <label for="dateInput">날짜</label>
@@ -654,7 +749,13 @@
 
     <div class="list-meta-bar">
       <div id="filterBar" class="toolbar" role="group" aria-label="글 분류 필터"></div>
-      <div id="postCount" class="post-count" aria-live="polite">총 0편</div>
+      <div class="meta-right">
+        <div class="search-box">
+          <input id="searchInput" type="text" placeholder="키워드 검색" aria-label="제목 및 본문 검색">
+          <button id="searchClearBtn" class="search-clear-btn" type="button" aria-label="검색어 지우기">×</button>
+        </div>
+        <div id="postCount" class="post-count" aria-live="polite">총 0편</div>
+      </div>
     </div>
 
     <main id="diaryList" class="diary-list"></main>
@@ -669,6 +770,7 @@
     const ALL_TABS = ['전체', ...CATEGORIES];
 
     const STORAGE_KEY = 'sunghoon_homepage_diary_v1';
+    const DRAFT_STORAGE_KEY = 'sunghoon_homepage_draft_v1';
     const OWNER_STORAGE_KEY = 'sunghoon_homepage_owner_mode';
     const TOKEN_STORAGE_KEY = 'sunghoon_homepage_gh_token';
     const THEME_STORAGE_KEY = 'sunghoon_homepage_dark_mode';
@@ -677,12 +779,15 @@
     let isOwner = checkOwnerMode();
     let posts = [];
     let selectedCategory = '전체';
+    let searchQuery = '';
     let editingPostId = null;
     const expandedIds = new Set();
 
     const diaryListEl = document.getElementById('diaryList');
     const filterBarEl = document.getElementById('filterBar');
     const postCountEl = document.getElementById('postCount');
+    const searchInput = document.getElementById('searchInput');
+    const searchClearBtn = document.getElementById('searchClearBtn');
     const statusBarEl = document.getElementById('statusBar');
     const themeToggleBtn = document.getElementById('themeToggleBtn');
     const tokenToggleBtn = document.getElementById('tokenToggleBtn');
@@ -693,6 +798,7 @@
 
     const editorPanelEl = document.getElementById('editorPanel');
     const editorHeadingEl = document.getElementById('editorHeading');
+    const draftIndicatorEl = document.getElementById('draftIndicator');
     const openEditorBtn = document.getElementById('openEditorBtn');
     const cancelBtn = document.getElementById('cancelBtn');
     const savePostBtn = document.getElementById('savePostBtn');
@@ -772,18 +878,59 @@
       tokenToggleBtn.style.display = isOwner ? 'inline-flex' : 'none';
       if (!isOwner) {
         tokenPanelEl.classList.remove('open');
-        resetAndCloseEditor();
+        resetAndCloseEditor(false);
       } else {
         tokenInput.value = getSavedToken();
       }
     }
 
-    function resetAndCloseEditor() {
+    // 작성 중 임시 저장(초안 보호)
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveDraft() {
+      if (editingPostId !== null) return;
+      const draft = {
+        date: dateInput.value,
+        category: categoryInput.value,
+        title: titleInput.value,
+        body: bodyInput.value
+      };
+      if (!draft.title.trim() && !draft.body.trim()) {
+        clearDraft();
+        return;
+      }
+      try {
+        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+        draftIndicatorEl.textContent = '임시 저장됨';
+      } catch (e) {}
+    }
+
+    function clearDraft() {
+      try {
+        localStorage.removeItem(DRAFT_STORAGE_KEY);
+      } catch (e) {}
+      draftIndicatorEl.textContent = '';
+    }
+
+    function resetAndCloseEditor(shouldClearDraft = false) {
       editingPostId = null;
       editorHeadingEl.textContent = '새 글 작성';
       savePostBtn.textContent = 'GitHub에 바로 저장';
       titleInput.value = '';
       bodyInput.value = '';
+      if (shouldClearDraft) {
+        clearDraft();
+      } else {
+        draftIndicatorEl.textContent = '';
+      }
       editorPanelEl.classList.remove('open');
     }
 
@@ -791,10 +938,22 @@
       editingPostId = null;
       editorHeadingEl.textContent = '새 글 작성';
       savePostBtn.textContent = 'GitHub에 바로 저장';
-      setTodayDate();
-      categoryInput.value = CATEGORIES[0];
-      titleInput.value = '';
-      bodyInput.value = '';
+
+      const draft = loadDraft();
+      if (draft && (draft.title || draft.body)) {
+        dateInput.value = draft.date || getTodayString();
+        categoryInput.value = CATEGORIES.includes(draft.category) ? draft.category : CATEGORIES[0];
+        titleInput.value = draft.title || '';
+        bodyInput.value = draft.body || '';
+        draftIndicatorEl.textContent = '임시 저장된 초안을 불러왔습니다';
+      } else {
+        setTodayDate();
+        categoryInput.value = CATEGORIES[0];
+        titleInput.value = '';
+        bodyInput.value = '';
+        draftIndicatorEl.textContent = '';
+      }
+
       editorPanelEl.classList.add('open');
       titleInput.focus();
       editorPanelEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -804,6 +963,7 @@
       editingPostId = post.id;
       editorHeadingEl.textContent = '글 수정';
       savePostBtn.textContent = '수정 내용 GitHub에 저장';
+      draftIndicatorEl.textContent = '';
       dateInput.value = post.date && /^\d{4}-\d{2}-\d{2}$/.test(post.date) ? post.date : getTodayString();
       categoryInput.value = CATEGORIES.includes(post.category) ? post.category : CATEGORIES[0];
       titleInput.value = post.title || '';
@@ -824,6 +984,18 @@
           return `<button class="filter-btn ${activeClass}" data-category="${escapeHtml(cat)}" type="button">${escapeHtml(cat)}</button>`;
         })
         .join('');
+    }
+
+    // 날짜(date) 내림차순 1순위, 같은 날짜면 id 내림차순 2순위 정렬
+    function sortPostsByDate(list) {
+      return [...list].sort((a, b) => {
+        const dateA = String(a.date || '');
+        const dateB = String(b.date || '');
+        if (dateA !== dateB) {
+          return dateB.localeCompare(dateA);
+        }
+        return (Number(b.id) || 0) - (Number(a.id) || 0);
+      });
     }
 
     function extractPosts(data) {
@@ -932,7 +1104,7 @@
             localPosts.forEach((p) => {
               if (!merged.has(p.id)) merged.set(p.id, p);
             });
-            posts = Array.from(merged.values()).sort((a, b) => b.id - a.id);
+            posts = sortPostsByDate(Array.from(merged.values()));
             savePostsToStorage();
             render();
             return;
@@ -941,7 +1113,7 @@
       } catch (e) {
         // 원격 diary.json이 아직 없는 경우 로컬 데이터 사용
       }
-      posts = localPosts.sort((a, b) => b.id - a.id);
+      posts = sortPostsByDate(localPosts);
       render();
     }
 
@@ -965,16 +1137,29 @@
     }
 
     function render() {
-      const filtered = selectedCategory === '전체'
-        ? posts
-        : posts.filter((item) => item.category === selectedCategory);
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = posts.filter((item) => {
+        const matchCategory = selectedCategory === '전체' || item.category === selectedCategory;
+        if (!matchCategory) return false;
+        if (!q) return true;
+        const titleMatch = String(item.title || '').toLowerCase().includes(q);
+        const bodyMatch = String(item.body || '').toLowerCase().includes(q);
+        return titleMatch || bodyMatch;
+      });
 
-      postCountEl.textContent = selectedCategory === '전체'
-        ? `총 ${filtered.length}편`
-        : `${selectedCategory} ${filtered.length}편`;
+      if (q) {
+        postCountEl.textContent = `검색 ${filtered.length}편`;
+      } else {
+        postCountEl.textContent = selectedCategory === '전체'
+          ? `총 ${filtered.length}편`
+          : `${selectedCategory} ${filtered.length}편`;
+      }
 
       if (filtered.length === 0) {
-        diaryListEl.innerHTML = `<div class="empty-msg">선택한 '${escapeHtml(selectedCategory)}' 분류에 아직 기록이 없습니다.</div>`;
+        const emptyText = q
+          ? `'${escapeHtml(searchQuery.trim())}'에 해당하는 글이 없습니다.`
+          : `선택한 '${escapeHtml(selectedCategory)}' 분류에 아직 기록이 없습니다.`;
+        diaryListEl.innerHTML = `<div class="empty-msg">${emptyText}</div>`;
         return;
       }
 
@@ -1018,6 +1203,26 @@
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
     }
+
+    // 검색 이벤트
+    searchInput.addEventListener('input', () => {
+      searchQuery = searchInput.value;
+      searchClearBtn.classList.toggle('show', searchQuery.length > 0);
+      render();
+    });
+
+    searchClearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      searchClearBtn.classList.remove('show');
+      searchInput.focus();
+      render();
+    });
+
+    // 초안 실시간 임시 저장 이벤트
+    [dateInput, categoryInput, titleInput, bodyInput].forEach((el) => {
+      el.addEventListener('input', saveDraft);
+    });
 
     tokenToggleBtn.addEventListener('click', () => {
       if (!isOwner) return;
@@ -1068,7 +1273,7 @@
         posts = posts.filter((item) => item.id !== targetId);
         expandedIds.delete(targetId);
         if (editingPostId === targetId) {
-          resetAndCloseEditor();
+          resetAndCloseEditor(false);
         }
         savePostsToStorage();
         render();
@@ -1091,6 +1296,10 @@
         }
         return;
       }
+
+      // 본문 텍스트를 드래그해 선택한 상태에서는 카드가 접히지 않도록 예외 처리
+      const selection = window.getSelection ? window.getSelection().toString().trim() : '';
+      if (selection.length > 0) return;
 
       const card = e.target.closest('.diary-card');
       if (!card) return;
@@ -1116,14 +1325,14 @@
     openEditorBtn.addEventListener('click', () => {
       if (!isOwner) return;
       if (editorPanelEl.classList.contains('open') && editingPostId === null) {
-        resetAndCloseEditor();
+        resetAndCloseEditor(false);
       } else {
         openCreateEditor();
       }
     });
 
     cancelBtn.addEventListener('click', () => {
-      resetAndCloseEditor();
+      resetAndCloseEditor(editingPostId === null);
     });
 
     savePostBtn.addEventListener('click', async () => {
@@ -1166,12 +1375,14 @@
         posts = [newPost, ...posts];
       }
 
+      posts = sortPostsByDate(posts);
       savePostsToStorage();
+
       selectedCategory = '전체';
       filterBarEl.querySelectorAll('.filter-btn').forEach((el) => {
         el.classList.toggle('active', el.dataset.category === '전체');
       });
-      resetAndCloseEditor();
+      resetAndCloseEditor(!isEditing);
       render();
 
       savePostBtn.disabled = true;
