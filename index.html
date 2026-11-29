@@ -50,7 +50,6 @@
       letter-spacing: -0.02em;
     }
 
-    /* 검은 동그라미 안에 + 버튼 */
     .btn-circle-plus {
       width: 44px;
       height: 44px;
@@ -102,7 +101,6 @@
       background: #2b2b2b;
     }
 
-    /* 분류 및 파일 툴바 */
     .toolbar-row {
       display: flex;
       justify-content: space-between;
@@ -125,7 +123,6 @@
       font-weight: 600;
     }
 
-    /* 글 작성 폼 */
     .editor-panel {
       display: none;
       background: var(--surface);
@@ -185,7 +182,6 @@
       margin-top: 12px;
     }
 
-    /* 일기 카드 */
     .diary-list {
       display: flex;
       flex-direction: column;
@@ -231,7 +227,6 @@
       letter-spacing: -0.01em;
     }
 
-    /* 기본 상태: 2줄 미리보기 */
     .diary-body {
       margin: 0;
       color: #3d3d3d;
@@ -244,7 +239,6 @@
       overflow: hidden;
     }
 
-    /* 펼쳐진 상태: 전체 본문 표시 */
     .diary-card.expanded .diary-body {
       display: block;
       -webkit-line-clamp: unset;
@@ -293,7 +287,6 @@
       >+</button>
     </header>
 
-    <!-- 새 일기 작성 영역 -->
     <section id="editorPanel" class="editor-panel" aria-label="새 일기 작성">
       <div class="editor-grid">
         <div>
@@ -313,14 +306,13 @@
         <label for="bodyInput">내용</label>
         <textarea id="bodyInput" placeholder="오늘 있었던 일이나 떠오른 문장을 자유롭게 적어보세요."></textarea>
       </div>
-      <div class="save-note">저장하기를 누르면 화면에 바로 올라가고, 전체 기록 파일(.json)이 함께 다운로드됩니다.</div>
+      <div class="save-note">저장 시 diary.json 파일이 내려받아집니다. 이 파일을 GitHub 저장소에 올리면 모든 기기에서 볼 수 있습니다.</div>
       <div class="editor-actions">
         <button id="cancelBtn" type="button">취소</button>
-        <button id="savePostBtn" class="btn-primary" type="button">저장하고 파일로 받기</button>
+        <button id="savePostBtn" class="btn-primary" type="button">저장하고 diary.json 받기</button>
       </div>
     </section>
 
-    <!-- 분류 버튼 및 파일 불러오기 -->
     <div class="toolbar-row">
       <div id="filterBar" class="toolbar" role="group" aria-label="글 분류 필터"></div>
       <div>
@@ -329,7 +321,6 @@
       </div>
     </div>
 
-    <!-- 일기 목록 영역 -->
     <main id="diaryList" class="diary-list"></main>
   </div>
 
@@ -337,9 +328,7 @@
     const CATEGORIES = ['일상', '메모', '기타'];
     const STORAGE_KEY = 'sunghoon_homepage_diary_v1';
 
-    const initialPosts = [];
-
-    let posts = loadPosts();
+    let posts = [];
     let selectedCategory = '전체';
     const expandedIds = new Set();
 
@@ -370,17 +359,23 @@
         .join('');
     }
 
-    function loadPosts() {
+    function extractPosts(data) {
+      if (Array.isArray(data)) return data;
+      if (data && Array.isArray(data.posts)) return data.posts;
+      return null;
+    }
+
+    function loadLocalPosts() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed)) return parsed;
+          const parsed = extractPosts(JSON.parse(saved));
+          if (parsed) return parsed;
         }
       } catch (e) {
-        console.error('저장된 기록을 불러오지 못했습니다:', e);
+        console.error('로컬 데이터 읽기 오류:', e);
       }
-      return [...initialPosts];
+      return [];
     }
 
     function savePostsToStorage() {
@@ -391,7 +386,35 @@
       }
     }
 
-    function downloadPostsAsFile(dataToSave, fileDate) {
+    // GitHub 저장소에 올린 diary.json 우선 불러오기
+    async function initPosts() {
+      const localPosts = loadLocalPosts();
+      try {
+        const res = await fetch(`./diary.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const remoteData = await res.json();
+          const remotePosts = extractPosts(remoteData);
+          if (remotePosts) {
+            // 서버 파일(diary.json)과 로컬 임시 작성 글을 ID 기준으로 병합
+            const mergedMap = new Map();
+            remotePosts.forEach((p) => mergedMap.set(p.id, p));
+            localPosts.forEach((p) => {
+              if (!mergedMap.has(p.id)) mergedMap.set(p.id, p);
+            });
+            posts = Array.from(mergedMap.values()).sort((a, b) => b.id - a.id);
+            savePostsToStorage();
+            render();
+            return;
+          }
+        }
+      } catch (e) {
+        // 아직 diary.json을 올리지 않은 상태면 로컬 데이터만 사용
+      }
+      posts = localPosts;
+      render();
+    }
+
+    function downloadPostsAsFile(dataToSave) {
       const payload = {
         site: '윤성훈의 homepage',
         exportedAt: new Date().toISOString(),
@@ -402,9 +425,8 @@
       });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      const safeDate = (fileDate || getTodayString()).replace(/[^0-9-]/g, '');
       link.href = url;
-      link.download = `diary-${safeDate}.json`;
+      link.download = 'diary.json';
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -518,7 +540,7 @@
 
       posts = [newPost, ...posts];
       savePostsToStorage();
-      downloadPostsAsFile(posts, date);
+      downloadPostsAsFile(posts);
 
       selectedCategory = '전체';
       filterBarEl.querySelectorAll('.filter-btn').forEach((el) => {
@@ -542,17 +564,13 @@
       const reader = new FileReader();
       reader.onload = (event) => {
         try {
-          const parsed = JSON.parse(String(event.target.result));
-          const loadedList = Array.isArray(parsed)
-            ? parsed
-            : (Array.isArray(parsed.posts) ? parsed.posts : null);
-
-          if (!loadedList) {
+          const parsed = extractPosts(JSON.parse(String(event.target.result)));
+          if (!parsed) {
             alert('올바른 일기 파일 형식이 아닙니다.');
             return;
           }
 
-          posts = loadedList;
+          posts = parsed;
           savePostsToStorage();
           selectedCategory = '전체';
           filterBarEl.querySelectorAll('.filter-btn').forEach((el) => {
@@ -569,7 +587,7 @@
     });
 
     initCategoryControls();
-    render();
+    initPosts();
   </script>
 </body>
 </html>
