@@ -470,7 +470,6 @@
       margin-bottom: 5px;
     }
 
-    /* 기존 1.02rem에서 두 단계 확대 */
     .diary-title {
       margin: 0;
       font-size: 1.28rem;
@@ -480,25 +479,43 @@
       line-height: 1.35;
     }
 
-    /* 기존 0.88rem에서 한 단계 확대 + 한두 글자 들여쓰기 + 1줄 미리보기 */
-    .diary-body {
+    /* 접힌 상태: 1줄 미리보기 + 첫머리가 한두 글자 들여쓰기된 것처럼 보이게 여백 적용 */
+    .diary-preview {
       margin: 0;
       color: var(--text-body);
       font-size: 0.96rem;
       line-height: 1.6;
-      text-indent: 0.95rem;
-      white-space: pre-line;
-      word-break: keep-all;
-      display: -webkit-box;
-      -webkit-line-clamp: 1;
-      -webkit-box-orient: vertical;
+      padding-left: 0.95rem;
+      white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .diary-card.expanded .diary-body {
+    /* 펼친 상태: 제목과 본문 사이 한 줄 빈 공간 + 모든 문장(각 줄) 들여쓰기 */
+    .diary-body-expanded {
+      display: none;
+      margin-top: 1.6rem;
+      color: var(--text-body);
+      font-size: 0.96rem;
+      line-height: 1.65;
+      word-break: keep-all;
+    }
+
+    .diary-card.expanded .diary-preview {
+      display: none;
+    }
+
+    .diary-card.expanded .diary-body-expanded {
       display: block;
-      -webkit-line-clamp: unset;
-      overflow: visible;
+    }
+
+    .body-line {
+      margin: 0;
+      text-indent: 0.95rem;
+    }
+
+    .body-line + .body-line {
+      margin-top: 0.25rem;
     }
 
     .card-footer {
@@ -514,18 +531,13 @@
     .footer-left {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .card-date {
       font-size: 0.76rem;
       color: var(--muted);
-    }
-
-    .meta-sep {
-      color: var(--muted);
-      font-size: 0.74rem;
     }
 
     .tag {
@@ -945,6 +957,13 @@
       dateInput.value = getTodayString();
     }
 
+    function formatExpandedBodyHtml(bodyText) {
+      const lines = String(bodyText || '').split(/\r?\n/);
+      return lines
+        .map((line) => `<p class="body-line">${line.trim() === '' ? '&nbsp;' : escapeHtml(line)}</p>`)
+        .join('');
+    }
+
     function render() {
       const filtered = selectedCategory === '전체'
         ? posts
@@ -970,17 +989,18 @@
           : '';
 
         const isExpanded = expandedIds.has(post.id);
+        const oneLineText = String(post.body || '').replace(/\r?\n+/g, ' ');
         return `
           <article class="diary-card ${isExpanded ? 'expanded' : ''}" data-id="${post.id}">
             <div class="diary-top">
               <h2 class="diary-title">${escapeHtml(post.title)}</h2>
               ${actionsHtml}
             </div>
-            <p class="diary-body">${escapeHtml(post.body)}</p>
+            <p class="diary-preview">${escapeHtml(oneLineText)}</p>
+            <div class="diary-body-expanded">${formatExpandedBodyHtml(post.body)}</div>
             <div class="card-footer">
               <div class="footer-left">
                 <span class="card-date">${escapeHtml(post.date)}</span>
-                <span class="meta-sep">-</span>
                 <span class="tag">${escapeHtml(post.category)}</span>
               </div>
               <span class="toggle-hint">${isExpanded ? '접기 ▲' : '펼치기 ▼'}</span>
